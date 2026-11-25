@@ -188,8 +188,12 @@ export const motion = {
 
 export const touchTarget = 48;
 
-/** Desde este ancho la navegación pasa a riel lateral (PC, tableta). */
+/** Desde este ancho la navegación pasa a riel lateral (tableta, ventana mediana). */
 export const WIDE_MIN = 600;
+/** Desde este ancho es escritorio: barra lateral fija con nombres y pantallas en columnas. */
+export const DESKTOP_MIN = 1024;
+/** Ancho máximo de las pantallas en columnas (escritorio). */
+export const DESKTOP_MAX = 1240;
 /** Ancho máximo del contenido: en pantallas grandes queda una columna centrada. */
 export const CONTENT_MAX = 720;
 /** Columna centrada. En el celular no cambia nada (es más angosto que CONTENT_MAX). */

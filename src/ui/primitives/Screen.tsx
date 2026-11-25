@@ -37,6 +37,10 @@ export type ScreenProps = {
   contentStyle?: StyleProp<ViewStyle>;
   /** Contenido fijo debajo del scroll (por ejemplo, un botón principal): queda sobre el teclado. */
   footer?: ReactNode;
+  /** Deja ver lo que hay detrás (por ejemplo, el mapa animado del inicio de sesión). */
+  transparent?: boolean;
+  /** Ancho máximo del contenido y del pie (por defecto, la columna de 720). */
+  maxWidth?: number;
 };
 
 /**
@@ -44,7 +48,7 @@ export type ScreenProps = {
  * ya no se encoge con el teclado, así que aquí se compensa en ambas
  * plataformas y el campo enfocado se desplaza a la vista.
  */
-export function Screen({ children, scroll = false, edges = ['top', 'bottom'], contentStyle, footer }: ScreenProps) {
+export function Screen({ children, scroll = false, edges = ['top', 'bottom'], contentStyle, footer, transparent, maxWidth }: ScreenProps) {
   const { colors } = useTheme();
   // Altura de la barra superior si la pantalla tiene una (0 en pestañas y auth).
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
@@ -93,7 +97,7 @@ export function Screen({ children, scroll = false, edges = ['top', 'bottom'], co
   const body = scroll ? (
     <ScrollView
       ref={scrollRef}
-      contentContainerStyle={[styles.content, contentStyle]}
+      contentContainerStyle={[styles.content, maxWidth ? { maxWidth } : null, contentStyle]}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
@@ -108,15 +112,17 @@ export function Screen({ children, scroll = false, edges = ['top', 'bottom'], co
       {children}
     </ScrollView>
   ) : (
-    <View style={[styles.content, styles.flex, contentStyle]}>{children}</View>
+    <View style={[styles.content, styles.flex, maxWidth ? { maxWidth } : null, contentStyle]}>{children}</View>
   );
 
   return (
     <KeyboardAwareContext.Provider value={aware}>
-      <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: colors.bg }]}>
+      <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: transparent ? 'transparent' : colors.bg }]}>
         <KeyboardAvoidingView style={styles.flex} behavior="padding" keyboardVerticalOffset={headerHeight}>
           {body}
-          {footer ? <View style={[styles.footer, { backgroundColor: colors.bg }]}>{footer}</View> : null}
+          {footer ? (
+            <View style={[styles.footer, maxWidth ? { maxWidth } : null, { backgroundColor: transparent ? 'transparent' : colors.bg }]}>{footer}</View>
+          ) : null}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </KeyboardAwareContext.Provider>

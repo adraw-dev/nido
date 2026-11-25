@@ -112,6 +112,7 @@ export function FixedPeriodRow({
   onPress: () => void;
   onPay: () => void;
 }) {
+  const { colors } = useTheme();
   const { fixed, period, status, payment, amount } = item;
   const when = relativeDay(period, today);
   const caption =
@@ -131,7 +132,7 @@ export function FixedPeriodRow({
       accessibilityRole="button"
       accessibilityLabel={`${fixed.name}, ${formatCOP(amount)}, ${caption}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+      style={({ pressed, hovered }) => [styles.row, { opacity: pressed ? 0.7 : 1 }, hovered && { backgroundColor: colors.surfaceMuted, borderRadius: radius.sm }]}
     >
       <StatusDot status={status} color={color} />
       <View style={styles.flex}>

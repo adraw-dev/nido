@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Text, space, useTheme } from '@/ui';
+import { Text, radius, space, useTheme } from '@/ui';
 
 import type { HabitView } from '../hooks';
 import { streakLabel } from '../stats';
@@ -59,7 +59,7 @@ export function HabitRow({ view, color, todayIndex, ownerName, canLog, onLog, on
         accessibilityRole="button"
         accessibilityHint="Abre el detalle del hábito"
         onPress={onOpen}
-        style={({ pressed }) => [styles.body, { opacity: pressed ? 0.7 : 1 }]}
+        style={({ pressed, hovered }) => [styles.body, { opacity: pressed ? 0.7 : 1 }, hovered && { backgroundColor: colors.surfaceMuted, borderRadius: radius.sm }]}
       >
         <View style={styles.text}>
           <Text variant="bodyStrong" numberOfLines={2}>

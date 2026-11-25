@@ -18,7 +18,7 @@
 - `20261110000000_ensure_profile.sql`: crea perfiles faltantes y hace que `create_household`/`join_household` garanticen el perfil.
 - `20261113000000_deudas_fijos.sql`: deudas y gastos fijos.
 - `20261118000000_importar_capturas.sql`: columnas `source` e `import_key` de `transactions`.
-- **Pendiente de aplicar:** `20261124000000_mantenimientos.sql` (fase 8, tabla `maintenance_plans`). Sin ella, el garaje funciona igual y la sección Mantenimientos dice "Falta aplicar la migración".
+- `20261124000000_mantenimientos.sql`: fase 8, tabla `maintenance_plans` (aplicada el 24 nov 2026).
 
 **Edge Functions desplegadas:** `leer-captura` (con `ANTHROPIC_API_KEY` en Secrets).
 
@@ -99,7 +99,7 @@ Lo que contiene la fase 0:
 - Pendiente: sugerir "marcar como pago" cuando la descripción coincida con una deuda o gasto fijo; "Compartir con Nido" desde la galería (requiere recompilar).
 - La APK necesita `npx expo prebuild -p android` y recompilar por el módulo nativo de `expo-image-picker`.
 
-**Versión 1.4.0 (versionCode 5, 24 nov 2026): web, mantenimientos y resumen anual.** Falta generar la APK (`npx expo prebuild -p android` no hace falta: no hay dependencias nativas nuevas; basta compilar).
+**Versión 1.4.0 (versionCode 5, 24 nov 2026): web, mantenimientos y resumen anual.** APK `dist/nido-1.4.0.apk` (compilada el 24 nov).
 
 **Nido en el navegador (fase 9, 24 nov 2026):**
 - La misma app con `react-native-web`: login, Hoy, Tareas, Hábitos, Dinero y Garaje con datos en tiempo real. Probada con `expo export -p web` servida en local y sesión real (Hoy, Garaje, perfil del vehículo, resumen anual).
@@ -111,8 +111,26 @@ Lo que contiene la fase 0:
 - Publicar: `npm run build:web` genera `dist-web/` (SPA, `web.output: "single"`; no usa `dist/` porque `expo export` vacía la carpeta y ahí están las APK). Para subirla a EAS Hosting (gratis, con el `projectId` que ya existe): `npm run deploy:web` (pide `npx eas-cli@latest login` la primera vez) → da la URL `https://nido--….expo.app`. Las variables `EXPO_PUBLIC_…` se leen del `.env` al compilar. Otra opción: subir `dist-web/` a Netlify o Vercel con redirección de todo a `/index.html`.
 - *Confirm email* sigue desactivado; si se activa, agregar la URL de la web en Supabase → Authentication → URL Configuration.
 
-**Fase 8 · Mantenimientos (24 nov 2026), con migración pendiente de aplicar:**
-- Migración `supabase/migrations/20261124000000_mantenimientos.sql`: tabla `maintenance_plans` (vehículo, tipo de registro, `every_km` y/o `every_months`, margen de aviso en km y días, punto de partida opcional `last_done_on`/`last_done_km`); `unique (vehicle_id, type)`; RLS heredada del vehículo (como `vehicle_records`); en Realtime. **No probada en Postgres** (sí revisada contra el patrón de `vehicle_records`).
+**Escritorio (24 nov 2026), solo web desde 1024 px:**
+- Tres clases de ventana (`src/ui/layout.ts`): compacta < 600 (barra inferior), mediana 600–1023 (riel de 88 px) y expandida ≥ 1024 (`DESKTOP_MIN`).
+- Expandida: **barra lateral fija** (`src/features/shell/Sidebar.tsx`, en `(app)/_layout`, así sigue visible en detalles y formularios): logotipo, botón **Nuevo** (menú con tarea, gasto, ingreso, hábito y gasto de vehículo, de `useQuickActions`), las cinco secciones con su tecla, "Resumen del año", la **leyenda de líneas** del hogar y el perfil (abre Hogar). La barra de pestañas no se dibuja.
+- Atajos: `1`–`5` cambian de sección, `N` abre Nuevo, `Esc` lo cierra (no actúan mientras se escribe en un campo).
+- Pantallas en columnas, pegadas a la barra y con tope `DESKTOP_MAX = 1240`: Hoy (diagrama y La casa a la izquierda; hábitos, el mes y Se viene a la derecha), Dinero (mes, balance, "En qué se va el mes" e importar a la izquierda; la vista elegida a la derecha), Garaje (tarjetas de a dos). Tareas y Hábitos quedan como lista legible de máximo 820 px.
+- El FAB es extendido (ícono + texto) en escritorio; el de Hoy se oculta porque Nuevo está en la barra. Hover en filas, tarjetas y menú.
+- `useWebChrome` pinta con la paleta lo que dibuja el navegador: selección de texto, anillo de foco con teclado, cursor de texto y barras de desplazamiento.
+- El árbol de componentes es el mismo en todos los anchos: redimensionar la ventana no pierde la navegación.
+
+**Inicio de sesión animado (24 nov 2026):**
+- Entrar y Crear cuenta comparten el fondo `AuthBackdrop` (`src/features/session/AuthScene.tsx`), montado en `(auth)/_layout`, así el mapa queda quieto mientras cambia el formulario (transición de fundido).
+- El mapa del hogar se dibuja: rieles tenues (como el splash), dos líneas llegan desde los bordes, cada estación se llena desde el centro cuando su línea pasa, se abre el transbordo y sale el tronco azul; después circulan dos trenes lentos en bucle. En Crear cuenta se suma "tu línea" (magenta) al tronco; al volver, se retira.
+- Celular: el mapa ocupa la franja de arriba (36 % del alto, entre 220 y 340 px) y el formulario empieza debajo. Escritorio: mapa, logotipo, la frase "La casa de los dos, en una sola línea." y una leyenda a la izquierda; formulario de 400 px a la derecha con los botones debajo de los campos.
+- El formulario entra escalonado (`enter` en AuthScene) y se sacude 6 px si la validación o el inicio de sesión fallan (`useShake`).
+- Con "quitar animaciones": el mapa aparece completo, sin trenes ni sacudida.
+- El Stack de auth usa un tema de navegación con fondo transparente; sin eso su contenedor tapa el mapa. `Screen` tiene `transparent` y `maxWidth`.
+- Probado en la web (celular 375 px y escritorio). En la APK falta verlo (usa la misma técnica de Reanimated + SVG que el splash).
+
+**Fase 8 · Mantenimientos (24 nov 2026), migración aplicada:**
+- Migración `supabase/migrations/20261124000000_mantenimientos.sql`: tabla `maintenance_plans` (vehículo, tipo de registro, `every_km` y/o `every_months`, margen de aviso en km y días, punto de partida opcional `last_done_on`/`last_done_km`); `unique (vehicle_id, type)`; RLS heredada del vehículo (como `vehicle_records`); en Realtime. Aplicada en Supabase; la app la lee bien (probado desde la web).
 - Decisión: la próxima fecha y el próximo km **no se guardan** (el plan de ARQUITECTURA proponía un trigger): se calculan en `src/features/vehicles/maintenance.ts` con el último registro de ese tipo; si no hay, con el punto de partida. Estados: ok · pronto (dentro del margen) · vencido · sin dato. Con km y meses vence lo que llegue primero.
 - Plantillas: aceite (3.000 km moto / 5.000 carro), SOAT y tecnomecánica (12 meses), preventivo (6.000/10.000 km o 12 meses), llantas, frenos, batería (24 meses).
 - Pantallas: perfil del vehículo → sección **Mantenimientos** (estado con punto de estación, "Faltan 250 km", "Vence en 12 días", botón Registrar que abre el registro con el tipo elegido), `garaje/plan/nuevo` y `garaje/plan/[id]` (editar y quitar). La tarjeta del garaje muestra el mantenimiento más cercano. El aceite estimado usa el intervalo del plan si existe.
@@ -172,7 +190,7 @@ Lo que contiene la fase 0:
 3. Variables de entorno en EAS (el `.env` no se sube): `npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value <url> --visibility plaintext` y lo mismo para `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
 4. `npx eas-cli@latest build -p android --profile preview` → enlace para descargar e instalar la APK en ambos celulares.
 
-**Siguiente:** (1) aplicar `20261124000000_mantenimientos.sql` en Supabase; (2) publicar la web con `npm run deploy:web`; (3) compilar la APK 1.4.0. Queda fuera del plan actual: QR (fase 6) y push de la pareja (tokens + webhook de `task_completions` → Edge Function → Expo Push).
+**Siguiente:** (1) publicar la web con `npm run deploy:web`; (2) compilar la APK 1.4.0. Queda fuera del plan actual: QR (fase 6) y push de la pareja (tokens + webhook de `task_completions` → Edge Function → Expo Push).
 
 > Si Metro dice `Unable to resolve` con un archivo que sí existe (pasa en Windows al crear varios archivos seguidos), reinicia con `npx expo start -c`.
 

@@ -9,10 +9,11 @@ import { dueText, oilIntervalKm, vehiclePlans } from '@/features/vehicles/mainte
 import { formatKm, kmLine, totalSpent } from '@/features/vehicles/stats';
 import { RECORD_META } from '@/features/vehicles/types';
 import { useToday } from '@/lib/useToday';
-import { Button, EmptyState, Fab, Skeleton, Text, space, useTheme, column } from '@/ui';
+import { Button, DESKTOP_MAX, EmptyState, Fab, Skeleton, Text, space, useIsDesktop, useTheme, column } from '@/ui';
 
 export default function GarageScreen() {
   const { colors } = useTheme();
+  const desktop = useIsDesktop();
   const today = useToday();
   const { household } = useCurrentHousehold();
   const { colorOf } = useLineLookup(household.id);
@@ -25,7 +26,7 @@ export default function GarageScreen() {
   return (
     <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: colors.bg }]}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, desktop && styles.desktopContent]}
         refreshControl={
           <RefreshControl
             refreshing={vehicles.isRefetching}
@@ -60,14 +61,16 @@ export default function GarageScreen() {
             caption="Agrega la moto o el carro. Cada uno tendrá su línea de kilometraje con el próximo mantenimiento como siguiente estación."
           />
         ) : (
-          list.map((v) => {
+          // Escritorio: tarjetas en cuadrícula; celular: una debajo de otra.
+          <View style={desktop ? styles.grid : styles.block}>
+          {list.map((v) => {
             const mine = (records.data ?? []).filter((r) => r.vehicle_id === v.id);
             const vPlans = plans.data ?? [];
             const line = kmLine(v, mine, (t) => RECORD_META[t].label, oilIntervalKm(v, vPlans));
             const top = vehiclePlans(v, vPlans, mine, today).find((st) => st.status !== 'sin-dato');
             return (
+              <View key={v.id} style={desktop ? styles.cell : undefined}>
               <VehicleCard
-                key={v.id}
                 vehicle={v}
                 color={v.visibility === 'shared' ? colors.trunk : colorOf(v.owner_id)}
                 spentThisYear={totalSpent(mine, yearStart)}
@@ -75,11 +78,15 @@ export default function GarageScreen() {
                 nextUp={top ? { text: `${top.label} · ${dueText(top, formatKm)}`, overdue: top.status === 'vencido' } : null}
                 onPress={() => router.push({ pathname: '/garaje/[id]', params: { id: v.id } })}
               />
+              </View>
             );
-          })
+          })}
+          </View>
         )}
 
-        <Button label="Agregar vehículo" variant="outline" onPress={() => router.push('/garaje/nuevo')} />
+        <View style={desktop ? styles.addDesktop : undefined}>
+          <Button label="Agregar vehículo" variant="outline" onPress={() => router.push('/garaje/nuevo')} />
+        </View>
       </ScrollView>
 
       {list.length > 0 ? (
@@ -99,4 +106,9 @@ const styles = StyleSheet.create({
     gap: space.lg,
   },
   block: { gap: space.md },
+  desktopContent: { maxWidth: DESKTOP_MAX, alignSelf: 'flex-start', paddingHorizontal: space.xxl, paddingTop: space.xl },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
+  // Dos por fila; una sola no se estira a todo el ancho.
+  cell: { flexBasis: 340, flexGrow: 1, maxWidth: '49%' },
+  addDesktop: { alignSelf: 'flex-start', minWidth: 240 },
 });

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatMoment, formatTime, relativeDay } from '@/lib/dates';
 import { describeRule, parseRule } from '@/lib/recurrence';
-import { StationBadge, Text, space, touchTarget, useTheme } from '@/ui';
+import { StationBadge, Text, radius, space, touchTarget, useTheme } from '@/ui';
 
 import type { TaskView } from '../derive';
 import { lineOf } from '../derive';
@@ -53,7 +53,7 @@ export function TaskRow({ view, today, colorOf, nameOf, onToggle, onOpen }: Task
         accessibilityRole="button"
         accessibilityHint="Abre el detalle de la tarea"
         onPress={onOpen}
-        style={({ pressed }) => [styles.body, { opacity: pressed ? 0.7 : 1 }]}
+        style={({ pressed, hovered }) => [styles.body, { opacity: pressed ? 0.7 : 1 }, hovered && { backgroundColor: colors.surfaceMuted, borderRadius: radius.sm }]}
       >
         <View style={styles.text}>
           <Text

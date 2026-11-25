@@ -19,11 +19,13 @@ import {
   Avatar,
   Button,
   column,
+  DESKTOP_MAX,
   MetroDiagram,
   Text,
   radius,
   space,
   touchTarget,
+  useIsDesktop,
   useTheme,
   type MetroStation,
 } from '@/ui';
@@ -41,6 +43,7 @@ function stationOrder(a: TaskView, b: TaskView): number {
 
 export default function TodayScreen() {
   const { colors } = useTheme();
+  const desktop = useIsDesktop();
   const userId = useUserId();
   const { household } = useCurrentHousehold();
   const { lines, colorOf, nameOf, trunkName } = useLineLookup(household.id);
@@ -94,7 +97,7 @@ export default function TodayScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <View style={styles.topBar}>
+      <View style={[styles.topBar, desktop && styles.desktopWidth, desktop && styles.desktopTop]}>
         <View style={styles.flex}>
           <Text variant="caption" tone="muted" style={styles.date}>
             {todayLabel}
@@ -103,16 +106,19 @@ export default function TodayScreen() {
             {headline}
           </Text>
         </View>
-        <Link href="/hogar" asChild>
-          <Pressable accessibilityRole="button" accessibilityLabel="Hogar y perfil" hitSlop={8} style={styles.avatarHit}>
-            <Avatar name={me?.profile.display_name ?? '?'} color={me?.color ?? colors.inkSubtle} size={40} />
-          </Pressable>
-        </Link>
+        {/* En escritorio el perfil está al pie de la barra lateral. */}
+        {desktop ? null : (
+          <Link href="/hogar" asChild>
+            <Pressable accessibilityRole="button" accessibilityLabel="Hogar y perfil" hitSlop={8} style={styles.avatarHit}>
+              <Avatar name={me?.profile.display_name ?? '?'} color={me?.color ?? colors.inkSubtle} size={40} />
+            </Pressable>
+          </Link>
+        )}
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.content, desktop && styles.desktopWidth, desktop && styles.desktopContent]}
+        showsVerticalScrollIndicator={desktop}
         refreshControl={
           <RefreshControl
             refreshing={tasks.isRefetching}
@@ -122,6 +128,8 @@ export default function TodayScreen() {
           />
         }
       >
+        {/* Escritorio: el diagrama manda a la izquierda; el resto del día, en el panel derecho. */}
+        <View style={desktop ? styles.mainCol : styles.stack}>
         {tasks.isError ? (
           <View style={styles.block}>
             <Text tone="danger">No pudimos cargar las tareas de hoy.</Text>
@@ -162,16 +170,23 @@ export default function TodayScreen() {
           </Link>
         ) : null}
 
-        <View style={styles.row}>
-          <TodayHabitsCard householdId={household.id} />
-          <TodayMonthCard householdId={household.id} />
+        {/* Escritorio: la actividad, con filas anchas, acompaña al diagrama. */}
+        {desktop ? <HouseActivityCard householdId={household.id} /> : null}
         </View>
 
-        <UpcomingCard householdId={household.id} />
-        <HouseActivityCard householdId={household.id} />
+        <View style={desktop ? styles.aside : styles.stack}>
+          <View style={styles.row}>
+            <TodayHabitsCard householdId={household.id} />
+            <TodayMonthCard householdId={household.id} />
+          </View>
+
+          <UpcomingCard householdId={household.id} />
+          {desktop ? null : <HouseActivityCard householdId={household.id} />}
+        </View>
       </ScrollView>
 
-      <QuickAdd householdId={household.id} />
+      {/* En escritorio, "Nuevo" vive en la barra lateral. */}
+      {desktop ? null : <QuickAdd householdId={household.id} />}
     </SafeAreaView>
   );
 }
@@ -196,6 +211,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  stack: { gap: space.xl },
+  // Escritorio: pegado a la barra lateral, como las apps de escritorio; tope de ancho para monitores grandes.
+  desktopWidth: { maxWidth: DESKTOP_MAX, alignSelf: 'flex-start', paddingHorizontal: space.xxl },
+  desktopTop: { paddingTop: space.xl },
+  desktopContent: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xxl, paddingTop: space.sm },
+  mainCol: { flex: 1, minWidth: 0, gap: space.xl },
+  aside: { width: 400, gap: space.lg },
   content: {
     ...column,
     paddingHorizontal: space.xl - 4,

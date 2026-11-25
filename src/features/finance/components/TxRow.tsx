@@ -32,7 +32,7 @@ export function TxRow({ tx, category, goalName, ownerName, ownerColor, onPress }
       accessibilityRole="button"
       accessibilityLabel={`${KIND_LABEL[tx.kind]}: ${title}${tx.description ? `, ${tx.description}` : ''}, ${shown}, registró ${ownerName}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+      style={({ pressed, hovered }) => [styles.row, { opacity: pressed ? 0.7 : 1 }, hovered && { backgroundColor: colors.surfaceMuted, borderRadius: radius.sm }]}
     >
       <View style={[styles.icon, { backgroundColor: colors.surfaceMuted }]}>
         <MaterialCommunityIcons name={categoryIcon(category?.icon, tx.kind)} size={20} color={colors.inkMuted} />

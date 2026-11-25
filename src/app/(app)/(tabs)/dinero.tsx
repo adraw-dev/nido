@@ -19,7 +19,21 @@ import { useCurrentHousehold, useLineLookup } from '@/features/household/hooks';
 import { fromKey, relativeDay, toKey, type DateKey } from '@/lib/dates';
 import { formatCOP } from '@/lib/money';
 import { useToday } from '@/lib/useToday';
-import { Button, EmptyState, Fab, SegmentedControl, SkeletonRows, Text, radius, space, touchTarget, useTheme, column } from '@/ui';
+import {
+  Button,
+  column,
+  DESKTOP_MAX,
+  EmptyState,
+  Fab,
+  SegmentedControl,
+  SkeletonRows,
+  Text,
+  radius,
+  space,
+  touchTarget,
+  useIsDesktop,
+  useTheme,
+} from '@/ui';
 
 type MoneyTab = 'movimientos' | 'pagos' | 'metas' | 'reportes';
 
@@ -28,6 +42,7 @@ const monthEnd = (d: DateKey) => toKey(endOfMonth(fromKey(d)));
 
 export default function MoneyScreen() {
   const { colors } = useTheme();
+  const desktop = useIsDesktop();
   const qc = useQueryClient();
   const today = useToday();
   const { household } = useCurrentHousehold();
@@ -64,10 +79,33 @@ export default function MoneyScreen() {
 
   const refreshing = yearTx.isRefetching;
 
+  const importRow = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Importar movimientos desde una captura del banco"
+      onPress={() => router.push('/dinero/importar')}
+      style={({ pressed, hovered }) => [
+        styles.importRow,
+        { borderColor: colors.rule, opacity: pressed ? 0.7 : 1 },
+        hovered ? { backgroundColor: colors.surfaceMuted } : null,
+      ]}
+    >
+      <MaterialCommunityIcons name="image-text" size={22} color={colors.trunk} />
+      <View style={styles.flex}>
+        <Text variant="bodyStrong">Importar captura del banco</Text>
+        <Text variant="caption" tone="muted">
+          Lee los movimientos de una captura de pantalla.
+        </Text>
+      </View>
+      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.inkSubtle} />
+    </Pressable>
+  );
+  const monthShares = byCategory(monthTx, 'expense').slice(0, 6);
+
   return (
     <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: colors.bg }]}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, desktop && styles.desktopContent]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -80,6 +118,8 @@ export default function MoneyScreen() {
           />
         }
       >
+        {/* Escritorio: a la izquierda el mes y su resumen; a la derecha, la vista elegida. */}
+        <View style={desktop ? styles.aside : styles.stack}>
         <Text variant="headline" accessibilityRole="header">
           Dinero
         </Text>
@@ -118,7 +158,22 @@ export default function MoneyScreen() {
           </View>
         ) : null}
 
-        {view === 'movimientos' || view === 'reportes' ? <BalanceCard balance={balance} /> : null}
+        {view === 'movimientos' || view === 'reportes' || (desktop && view === 'pagos') ? <BalanceCard balance={balance} /> : null}
+
+        {desktop && view === 'movimientos' ? (
+          <>
+            {monthShares.length ? (
+              <View style={styles.block}>
+                <Text variant="title">En qué se va el mes</Text>
+                <CategoryBars shares={monthShares} categories={categories.byId} kind="expense" />
+              </View>
+            ) : null}
+            {importRow}
+          </>
+        ) : null}
+        </View>
+
+        <View style={desktop ? styles.mainCol : styles.stack}>
 
         <SegmentedControl<MoneyTab>
           value={view}
@@ -138,23 +193,7 @@ export default function MoneyScreen() {
           </View>
         ) : null}
 
-        {view === 'movimientos' ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Importar movimientos desde una captura del banco"
-            onPress={() => router.push('/dinero/importar')}
-            style={({ pressed }) => [styles.importRow, { borderColor: colors.rule, opacity: pressed ? 0.7 : 1 }]}
-          >
-            <MaterialCommunityIcons name="image-text" size={22} color={colors.trunk} />
-            <View style={styles.flex}>
-              <Text variant="bodyStrong">Importar captura del banco</Text>
-              <Text variant="caption" tone="muted">
-                Lee los movimientos de una captura de pantalla.
-              </Text>
-            </View>
-            <MaterialCommunityIcons name="chevron-right" size={22} color={colors.inkSubtle} />
-          </Pressable>
-        ) : null}
+        {view === 'movimientos' && !desktop ? importRow : null}
 
         {view === 'movimientos' ? (
           days.length === 0 ? (
@@ -282,6 +321,7 @@ export default function MoneyScreen() {
             />
           </View>
         ) : null}
+        </View>
       </ScrollView>
 
       <Fab
@@ -294,6 +334,18 @@ export default function MoneyScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  stack: { gap: space.lg },
+  desktopContent: {
+    maxWidth: DESKTOP_MAX,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space.xxl,
+    paddingHorizontal: space.xxl,
+    paddingTop: space.xl,
+  },
+  aside: { width: 360, gap: space.lg },
+  mainCol: { flex: 1, minWidth: 0, gap: space.lg },
   content: {
     ...column,
     paddingHorizontal: space.xl - 4,

@@ -8,7 +8,21 @@ import { useVehicles } from '@/features/vehicles/hooks';
 import { Fab, Text, radius, space, useTheme } from '@/ui';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
-type Action = { key: string; label: string; icon: IconName; href: Href };
+export type QuickAction = { key: string; label: string; icon: IconName; href: Href };
+
+/** Lo que se puede crear desde Hoy (celular) o desde "Nuevo" en la barra lateral (escritorio). */
+export function useQuickActions(householdId: string): QuickAction[] {
+  const vehicles = useVehicles(householdId);
+  return [
+    { key: 'tarea', label: 'Tarea', icon: 'checkbox-marked-circle-plus-outline', href: '/tareas/nueva' },
+    { key: 'gasto', label: 'Gasto', icon: 'cash', href: { pathname: '/dinero/nuevo', params: { kind: 'expense' } } },
+    { key: 'ingreso', label: 'Ingreso', icon: 'cash-plus', href: { pathname: '/dinero/nuevo', params: { kind: 'income' } } },
+    { key: 'habito', label: 'Hábito', icon: 'sprout-outline', href: '/habitos/nuevo' },
+    ...(vehicles.data?.length
+      ? [{ key: 'vehiculo', label: 'Gasto de vehículo', icon: 'car-wrench' as IconName, href: '/garaje/registro/nuevo' as Href }]
+      : []),
+  ];
+}
 
 /**
  * Agregar rápido desde Hoy: el + se abre en las acciones de los cuatro módulos.
@@ -17,7 +31,7 @@ type Action = { key: string; label: string; icon: IconName; href: Href };
 export function QuickAdd({ householdId }: { householdId: string }) {
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
-  const vehicles = useVehicles(householdId);
+  const actions = useQuickActions(householdId);
 
   // El botón Atrás del sistema cierra el menú antes de salir.
   useEffect(() => {
@@ -28,16 +42,6 @@ export function QuickAdd({ householdId }: { householdId: string }) {
     });
     return () => sub.remove();
   }, [open]);
-
-  const actions: Action[] = [
-    { key: 'tarea', label: 'Tarea', icon: 'checkbox-marked-circle-plus-outline', href: '/tareas/nueva' },
-    { key: 'gasto', label: 'Gasto', icon: 'cash', href: { pathname: '/dinero/nuevo', params: { kind: 'expense' } } },
-    { key: 'ingreso', label: 'Ingreso', icon: 'cash-plus', href: { pathname: '/dinero/nuevo', params: { kind: 'income' } } },
-    { key: 'habito', label: 'Hábito', icon: 'sprout-outline', href: '/habitos/nuevo' },
-    ...(vehicles.data?.length
-      ? [{ key: 'vehiculo', label: 'Gasto de vehículo', icon: 'car-wrench' as IconName, href: '/garaje/registro/nuevo' as Href }]
-      : []),
-  ];
 
   function go(href: Href) {
     setOpen(false);

@@ -9,7 +9,7 @@ import { TaskRow } from '@/features/tasks/components/TaskRow';
 import { matchesFilter, type Bucket, type TaskFilter, type TaskView } from '@/features/tasks/derive';
 import { useTaskViews } from '@/features/tasks/hooks';
 import { useToggleView } from '@/features/tasks/useToggleView';
-import { Button, EmptyState, Fab, SegmentedControl, SkeletonRows, Text, space, useTheme, column } from '@/ui';
+import { Button, EmptyState, Fab, SegmentedControl, SkeletonRows, Text, space, useIsDesktop, useTheme, column } from '@/ui';
 
 const SECTIONS: { bucket: Bucket; title: string }[] = [
   { bucket: 'atrasadas', title: 'Atrasadas' },
@@ -23,6 +23,7 @@ const MAX_DONE = 10;
 
 export default function TasksScreen() {
   const { colors } = useTheme();
+  const desktop = useIsDesktop();
   const userId = useUserId();
   const { household } = useCurrentHousehold();
   const { views, today, isPending, isError, refetch, isRefetching } = useTaskViews(household.id);
@@ -49,7 +50,7 @@ export default function TasksScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <View style={styles.header}>
+      <View style={[styles.header, desktop && styles.desktopHeader]}>
         <Text variant="headline" accessibilityRole="header">
           Tareas
         </Text>
@@ -65,7 +66,7 @@ export default function TasksScreen() {
       </View>
 
       {isError ? (
-        <View style={styles.padded}>
+        <View style={[styles.padded, desktop && styles.desktopList]}>
           <Text tone="danger">No pudimos cargar las tareas.</Text>
           <Button label="Reintentar" variant="tonal" onPress={() => refetch()} />
         </View>
@@ -74,7 +75,7 @@ export default function TasksScreen() {
           sections={sections}
           keyExtractor={(v) => v.task.id}
           stickySectionHeadersEnabled={false}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, desktop && styles.desktopList]}
           refreshControl={
             <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} colors={[colors.trunk]} tintColor={colors.trunk} />
           }
@@ -112,6 +113,9 @@ export default function TasksScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  // Escritorio: lista legible (no más ancha que 820) pegada a la barra lateral.
+  desktopHeader: { maxWidth: 820, alignSelf: 'flex-start', paddingHorizontal: space.xxl, paddingTop: space.xl },
+  desktopList: { maxWidth: 820, alignSelf: 'flex-start', paddingHorizontal: space.xxl },
   header: {
     ...column,
     paddingHorizontal: space.xl - 4,

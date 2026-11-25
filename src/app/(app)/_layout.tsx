@@ -1,12 +1,14 @@
 import { Stack } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
 import { useFinanceRealtime } from '@/features/finance/hooks';
 import { useHabitRealtime } from '@/features/habits/hooks';
 import { useCurrentHousehold } from '@/features/household/hooks';
 import { useOpenFromNotification, useReminderSync } from '@/features/notifications/useReminders';
+import { Sidebar } from '@/features/shell/Sidebar';
 import { useTaskRealtime } from '@/features/tasks/hooks';
 import { useVehicleRealtime } from '@/features/vehicles/hooks';
-import { fonts, useTheme } from '@/ui';
+import { fonts, useIsDesktop, useTheme } from '@/ui';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -14,6 +16,7 @@ export const unstable_settings = {
 
 export default function AppLayout() {
   const { colors } = useTheme();
+  const desktop = useIsDesktop();
   const { household } = useCurrentHousehold();
   // Lo que hace la pareja aparece en segundos.
   useTaskRealtime(household.id);
@@ -24,7 +27,12 @@ export default function AppLayout() {
   useReminderSync(household.id);
   useOpenFromNotification();
 
+  // En escritorio la barra lateral queda fija junto a todas las pantallas (también detalles y formularios).
+  // El árbol es el mismo en todos los anchos para no perder la navegación al redimensionar.
   return (
+    <View style={[styles.shell, { backgroundColor: colors.bg }]}>
+      {desktop ? <Sidebar /> : null}
+      <View style={styles.main}>
     <Stack
       screenOptions={{
         headerShadowVisible: false,
@@ -65,5 +73,12 @@ export default function AppLayout() {
       <Stack.Screen name="garaje/plan/[id]" options={{ title: 'Mantenimiento', presentation: 'modal' }} />
       <Stack.Screen name="dinero/anual" options={{ title: 'Resumen del año' }} />
     </Stack>
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  shell: { flex: 1, flexDirection: 'row' },
+  main: { flex: 1, minWidth: 0 },
+});

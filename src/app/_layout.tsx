@@ -19,7 +19,7 @@ import { SessionProvider, useSession } from '@/features/session/SessionProvider'
 import { queryClient } from '@/lib/query';
 import { configureForeground } from '@/features/notifications/scheduler';
 import { supabase } from '@/lib/supabase';
-import { AnimatedSplash, Button, Screen, Text, useTheme } from '@/ui';
+import { AnimatedSplash, Button, Screen, Text, useTheme, useWebChrome } from '@/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // En Expo Go el splash no se puede personalizar; solo en builds propios (APK).
@@ -61,6 +61,7 @@ export default function RootLayout() {
 
 function NavigationTheme({ children }: { children: React.ReactNode }) {
   const { scheme, colors } = useTheme();
+  useWebChrome(colors, scheme);
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const theme = {
     ...base,

@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 
-import { useReducedMotion } from '@/ui';
+import { useIsDesktop, useReducedMotion } from '@/ui';
 import { TabBar, useIsWide, type TabIcons } from '@/ui/TabBar';
 
 const icons: TabIcons = {
@@ -14,6 +14,7 @@ const icons: TabIcons = {
 export default function TabsLayout() {
   const reduced = useReducedMotion();
   const wide = useIsWide();
+  const desktop = useIsDesktop();
   return (
     <Tabs
       screenOptions={{
@@ -23,7 +24,8 @@ export default function TabsLayout() {
         // Desplazamiento corto entre pestañas (eje compartido); sin animación si se pidió quitarlas.
         animation: reduced ? 'none' : 'shift',
       }}
-      tabBar={(props) => <TabBar {...props} icons={icons} />}
+      // En escritorio navega la barra lateral (ver (app)/_layout).
+      tabBar={(props) => (desktop ? null : <TabBar {...props} icons={icons} />)}
     >
       <Tabs.Screen name="index" options={{ title: 'Hoy' }} />
       <Tabs.Screen name="tareas" options={{ title: 'Tareas' }} />

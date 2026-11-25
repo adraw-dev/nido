@@ -2,22 +2,20 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NidoMark } from './metro/NidoMark';
 import { Text } from './primitives/Text';
 import { useTheme } from './theme';
-import { radius, space, WIDE_MIN } from './tokens';
+import { useIsWide } from './layout';
+import { radius, space } from './tokens';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 export type TabIcons = Record<string, { active: IconName; inactive: IconName }>;
 
-/** Pantalla ancha (PC, tableta): la navegación va en un riel lateral. */
-export function useIsWide(): boolean {
-  return useWindowDimensions().width >= WIDE_MIN;
-}
+export { useIsWide } from './layout';
 
 /**
  * Navegación de Material 3 con indicador en píldora: barra inferior en el

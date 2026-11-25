@@ -8,12 +8,13 @@ import { useHabitViews, type HabitView } from '@/features/habits/hooks';
 import { useLogView } from '@/features/habits/useLogView';
 import { useCurrentHousehold, useLineLookup } from '@/features/household/hooks';
 import { useUserId } from '@/features/session/SessionProvider';
-import { Button, EmptyState, Fab, SkeletonRows, Text, space, useTheme, column } from '@/ui';
+import { Button, EmptyState, Fab, SkeletonRows, Text, space, useIsDesktop, useTheme, column } from '@/ui';
 
 type Section = { key: string; title: string; data: HabitView[] };
 
 export default function HabitsScreen() {
   const { colors } = useTheme();
+  const desktop = useIsDesktop();
   const userId = useUserId();
   const { household } = useCurrentHousehold();
   const { views, today, isPending, isError, isRefetching, refetch } = useHabitViews(household.id);
@@ -41,7 +42,7 @@ export default function HabitsScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <View style={styles.header}>
+      <View style={[styles.header, desktop && styles.desktopHeader]}>
         <Text variant="headline" accessibilityRole="header">
           Hábitos
         </Text>
@@ -53,7 +54,7 @@ export default function HabitsScreen() {
       </View>
 
       {isError ? (
-        <View style={styles.padded}>
+        <View style={[styles.padded, desktop && styles.desktopList]}>
           <Text tone="danger">No pudimos cargar los hábitos.</Text>
           <Button label="Reintentar" variant="tonal" onPress={() => refetch()} />
         </View>
@@ -62,7 +63,7 @@ export default function HabitsScreen() {
           sections={sections}
           keyExtractor={(v) => v.habit.id}
           stickySectionHeadersEnabled={false}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, desktop && styles.desktopList]}
           refreshControl={
             <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} colors={[colors.trunk]} tintColor={colors.trunk} />
           }
@@ -106,6 +107,9 @@ export default function HabitsScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  // Escritorio: lista legible (no más ancha que 820) pegada a la barra lateral.
+  desktopHeader: { maxWidth: 820, alignSelf: 'flex-start', paddingHorizontal: space.xxl, paddingTop: space.xl },
+  desktopList: { maxWidth: 820, alignSelf: 'flex-start', paddingHorizontal: space.xxl },
   header: {
     ...column,
     paddingHorizontal: space.xl - 4,

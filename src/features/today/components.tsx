@@ -31,6 +31,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 /** "La casa": lo que hicieron los dos en los últimos días, firmado con su color. */
 export function HouseActivityCard({ householdId }: { householdId: string }) {
+  const { colors } = useTheme();
   const today = useToday();
   const { colorOf, nameOf } = useLineLookup(householdId);
   const tasks = useTasks(householdId);
@@ -67,7 +68,7 @@ export function HouseActivityCard({ householdId }: { householdId: string }) {
             accessibilityRole="button"
             accessibilityLabel={`${nameOf(i.who)} ${i.text}, ${formatMoment(i.at, today)}`}
             onPress={() => router.push(i.url as Href)}
-            style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+            style={({ pressed, hovered }) => [styles.row, { opacity: pressed ? 0.7 : 1 }, hovered && { backgroundColor: colors.surfaceMuted, borderRadius: radius.sm }]}
           >
             <View style={[styles.dot, { backgroundColor: colorOf(i.who) }]}>
               <MaterialCommunityIcons name={i.icon} size={14} color="#FFFFFF" />
@@ -155,7 +156,7 @@ export function UpcomingCard({ householdId }: { householdId: string }) {
           accessibilityRole="button"
           accessibilityLabel={`${i.title}, ${i.detail}`}
           onPress={() => router.push(i.url as Href)}
-          style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+          style={({ pressed, hovered }) => [styles.row, { opacity: pressed ? 0.7 : 1 }, hovered && { backgroundColor: colors.surfaceMuted, borderRadius: radius.sm }]}
         >
           <MaterialCommunityIcons
             name={UPCOMING_ICON[i.icon]}
