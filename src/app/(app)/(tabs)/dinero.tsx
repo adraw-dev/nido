@@ -104,8 +104,218 @@ export default function MoneyScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: colors.bg }]}>
+      {desktop ? (
+        // Escritorio: cada columna tiene su propio scroll; las pestañas de la vista quedan fijas arriba.
+        <View style={styles.desktopRow}>
+          <ScrollView style={styles.asideScroll} contentContainerStyle={styles.asideContent} showsVerticalScrollIndicator={false}>
+        <Text variant="headline" accessibilityRole="header">
+          Dinero
+        </Text>
+        <SegmentedControl<Scope>
+          value={scope}
+          onChange={setScope}
+          segments={[
+            { value: 'hogar', label: 'Hogar' },
+            { value: 'personal', label: 'Personal' },
+          ]}
+        />
+
+        {view !== 'metas' ? (
+          <View style={styles.monthNav}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Mes anterior"
+              onPress={() => setMonth(toKey(addMonths(fromKey(month), -1)))}
+              style={styles.navButton}
+            >
+              <MaterialCommunityIcons name="chevron-left" size={26} color={colors.ink} />
+            </Pressable>
+            <Text variant="title" style={styles.monthLabel} accessibilityLiveRegion="polite">
+              {monthLabel}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Mes siguiente"
+              accessibilityState={{ disabled: isCurrentMonth }}
+              disabled={isCurrentMonth}
+              onPress={() => setMonth(toKey(addMonths(fromKey(month), 1)))}
+              style={[styles.navButton, { opacity: isCurrentMonth ? 0.3 : 1 }]}
+            >
+              <MaterialCommunityIcons name="chevron-right" size={26} color={colors.ink} />
+            </Pressable>
+          </View>
+        ) : null}
+
+        {view === 'movimientos' || view === 'reportes' || (desktop && view === 'pagos') ? <BalanceCard balance={balance} /> : null}
+
+        {desktop && view === 'movimientos' ? (
+          <>
+            {monthShares.length ? (
+              <View style={styles.block}>
+                <Text variant="title">En qué se va el mes</Text>
+                <CategoryBars shares={monthShares} categories={categories.byId} kind="expense" />
+              </View>
+            ) : null}
+            {importRow}
+          </>
+        ) : null}
+          </ScrollView>
+          <View style={styles.mainPane}>
+            <View style={styles.mainTabs}>
+        <SegmentedControl<MoneyTab>
+          value={view}
+          onChange={setView}
+          segments={[
+            { value: 'movimientos', label: 'Movimientos' },
+            { value: 'pagos', label: 'Pagos' },
+            { value: 'metas', label: 'Metas' },
+            { value: 'reportes', label: 'Reportes' },
+          ]}
+        />
+            </View>
+            <ScrollView style={styles.flex} contentContainerStyle={styles.mainContent}>
+
+        {yearTx.isError ? (
+          <View style={styles.block}>
+            <Text tone="danger">No pudimos cargar los movimientos.</Text>
+            <Button label="Reintentar" variant="tonal" onPress={() => yearTx.refetch()} />
+          </View>
+        ) : null}
+
+        {view === 'movimientos' && !desktop ? importRow : null}
+
+        {view === 'movimientos' ? (
+          days.length === 0 ? (
+            yearTx.isPending ? (
+              <SkeletonRows count={4} leading={40} />
+            ) : (
+              <EmptyState
+                title="Sin movimientos este mes"
+                caption={`Toca + para registrar un gasto ${scope === 'hogar' ? 'del hogar' : 'tuyo'}. Cada movimiento queda firmado con tu color.`}
+              />
+            )
+          ) : (
+            days.map((d) => (
+              <View key={d.day}>
+                <View style={[styles.dayHeader, { borderBottomColor: colors.rule }]}>
+                  <Text variant="plate" tone="muted" style={styles.flex}>
+                    {relativeDay(d.day, today)}
+                  </Text>
+                  <Text variant="caption" tone="subtle" style={styles.tabular}>
+                    {formatCOP(d.total, { sign: true })}
+                  </Text>
+                </View>
+                {d.data.map((t) => (
+                  <TxRow
+                    key={t.id}
+                    tx={t}
+                    category={t.category_id ? categories.byId.get(t.category_id) : undefined}
+                    goalName={t.goal_id ? goalNames.get(t.goal_id) : undefined}
+                    ownerName={nameOf(t.owner_id)}
+                    ownerColor={colorOf(t.owner_id)}
+                    onPress={() => router.push({ pathname: '/dinero/[id]', params: { id: t.id } })}
+                  />
+                ))}
+              </View>
+            ))
+          )
+        ) : null}
+
+        {view === 'pagos' ? (
+          <PaymentsView householdId={household.id} scope={scope} month={month} monthEnd={monthEnd(month)} today={today} />
+        ) : null}
+
+        {view === 'metas' ? (
+          <View style={styles.block}>
+            {goalList.length === 0 && !goals.isPending ? (
+              <EmptyState
+                title="Sin metas de ahorro"
+                caption="Una meta junta los aportes que hagan. Su avance es la suma de esos aportes."
+              />
+            ) : (
+              goalList.map((g) => (
+                <GoalCard
+                  key={g.goal.id}
+                  progress={g}
+                  color={g.goal.visibility === 'shared' ? colors.trunk : colorOf(g.goal.owner_id)}
+                  today={today}
+                  onPress={() => router.push({ pathname: '/dinero/metas/[id]', params: { id: g.goal.id } })}
+                />
+              ))
+            )}
+            <Button
+              label="Nueva meta"
+              variant="outline"
+              onPress={() => router.push({ pathname: '/dinero/metas/nueva', params: { scope } })}
+            />
+          </View>
+        ) : null}
+
+        {view === 'reportes' ? (
+          <View style={styles.block}>
+            <SegmentedControl<'expense' | 'income'>
+              value={reportKind}
+              onChange={setReportKind}
+              segments={[
+                { value: 'expense', label: 'Gastos' },
+                { value: 'income', label: 'Ingresos' },
+              ]}
+            />
+            <View style={styles.reportHead}>
+              <Text variant="caption" tone="muted">
+                {reportKind === 'expense' ? 'Gastado' : 'Recibido'} en {format(fromKey(month), 'MMMM', { locale: es })}
+              </Text>
+              <Text variant="display" style={styles.tabular}>
+                {formatCOP(reportMonth)}
+              </Text>
+              {change !== null ? (
+                <Text variant="caption" tone="muted">
+                  {change === 0 ? 'Igual' : `${change > 0 ? '+' : ''}${change}%`} frente a{' '}
+                  {format(fromKey(prevMonth), 'MMMM', { locale: es })} ({formatCOP(reportPrev)})
+                </Text>
+              ) : null}
+            </View>
+
+            {byCategory(monthTx, reportKind).length ? (
+              <CategoryBars shares={byCategory(monthTx, reportKind)} categories={categories.byId} kind={reportKind} />
+            ) : (
+              <Text tone="muted">Sin {reportKind === 'expense' ? 'gastos' : 'ingresos'} en este mes.</Text>
+            )}
+
+            <Text variant="title" style={styles.yearTitle}>
+              Año {year}
+            </Text>
+            <MonthBars
+              values={yearValues}
+              selected={fromKey(month).getMonth()}
+              current={currentMonthIndex}
+              onSelect={(m) => setMonth(`${year}-${String(m + 1).padStart(2, '0')}-01`)}
+            />
+            <View style={styles.yearTotals}>
+              {(['income', 'expense', 'saving'] as const).map((k) => (
+                <View key={k} style={styles.flex}>
+                  <Text variant="caption" tone="muted">
+                    {k === 'income' ? 'Ingresos' : k === 'expense' ? 'Gastos' : 'Ahorro'} del año
+                  </Text>
+                  <Text variant="figure" numberOfLines={1} adjustsFontSizeToFit>
+                    {formatCOP(byMonth(scoped, year, k).reduce((a, b) => a + b, 0))}
+                  </Text>
+                </View>
+              ))}
+            </View>
+            <Button
+              label="Resumen del año y exportar"
+              variant="outline"
+              onPress={() => router.push({ pathname: '/dinero/anual', params: { scope, year: String(year) } })}
+            />
+          </View>
+        ) : null}
+            </ScrollView>
+          </View>
+        </View>
+      ) : (
       <ScrollView
-        contentContainerStyle={[styles.content, desktop && styles.desktopContent]}
+        contentContainerStyle={styles.content}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -118,8 +328,7 @@ export default function MoneyScreen() {
           />
         }
       >
-        {/* Escritorio: a la izquierda el mes y su resumen; a la derecha, la vista elegida. */}
-        <View style={desktop ? styles.aside : styles.stack}>
+        <View style={styles.stack}>
         <Text variant="headline" accessibilityRole="header">
           Dinero
         </Text>
@@ -173,8 +382,7 @@ export default function MoneyScreen() {
         ) : null}
         </View>
 
-        <View style={desktop ? styles.mainCol : styles.stack}>
-
+        <View style={styles.stack}>
         <SegmentedControl<MoneyTab>
           value={view}
           onChange={setView}
@@ -323,6 +531,7 @@ export default function MoneyScreen() {
         ) : null}
         </View>
       </ScrollView>
+      )}
 
       <Fab
         label="Registrar movimiento"
@@ -335,17 +544,21 @@ export default function MoneyScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   stack: { gap: space.lg },
-  desktopContent: {
+  desktopRow: {
+    flex: 1,
+    width: '100%',
     maxWidth: DESKTOP_MAX,
     alignSelf: 'flex-start',
     flexDirection: 'row',
-    alignItems: 'flex-start',
     gap: space.xxl,
-    paddingHorizontal: space.xxl,
-    paddingTop: space.xl,
+    paddingLeft: space.xxl,
   },
-  aside: { width: 360, gap: space.lg },
-  mainCol: { flex: 1, minWidth: 0, gap: space.lg },
+  asideScroll: { width: 360, flexGrow: 0 },
+  asideContent: { gap: space.lg, paddingTop: space.xl, paddingBottom: space.xl },
+  mainPane: { flex: 1, minWidth: 0 },
+  mainTabs: { paddingTop: space.xl, paddingBottom: space.md, paddingRight: space.xxl },
+  // Espacio abajo para que el botón flotante no tape el último movimiento.
+  mainContent: { gap: space.lg, paddingRight: space.xxl, paddingBottom: 112 },
   content: {
     ...column,
     paddingHorizontal: space.xl - 4,
