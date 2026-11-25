@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nido · La casa de los dos</title>
+<meta name="description" content="Tareas, hábitos, plata y vehículos del hogar en un solo lugar. Cada uno con su línea; lo compartido, en el tronco.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F7F7;--surface:#FFFFFF;--muted:#ECEEEF;--ink:#15171A;--ink2:#4A5057;--ink3:#6B737B;--rule:#DCE0E3;
+  --trunk:#3B5BDB;--danger:#C92A2A;--naranja:#D9480F;--teal:#0A7F6F;--magenta:#C2255C;--ambar:#E8A400;--verde:#2F9E44;
+  --on:#FFFFFF;--indicator:#DCE3FB;
+  --head:'Schibsted Grotesk',system-ui,sans-serif;--body:'Roboto',system-ui,sans-serif;
+  --r:16px;--ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111315;--surface:#1A1D20;--muted:#23272B;--ink:#ECEEF0;--ink2:#B4BAC0;--ink3:#8D949B;--rule:#2E3338;
+  --trunk:#5C7CFA;--danger:#FA5252;--naranja:#F76D35;--teal:#20B5A0;--magenta:#E8558A;--ambar:#FAB82E;--verde:#51C266;
+  --on:#111315;--indicator:#25315E;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{display:block}
+a{color:inherit}
+::selection{background:var(--indicator)}
+:focus-visible{outline:3px solid var(--trunk);outline-offset:3px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- Encabezado ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:24px;padding:14px max(16px,4vw);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
+.top.scrolled{border-bottom-color:var(--rule)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 20px/1 var(--head);letter-spacing:-.01em}
+.brand svg{width:30px;height:30px}
+.top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a{font:500 15px/1 var(--body);color:var(--ink2);text-decoration:none;padding:12px 12px;border-radius:999px;transition:background .15s,color .15s}
+.top nav a:hover{background:var(--muted);color:var(--ink)}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:100%;background:var(--trunk);transform-origin:0 50%;transform:scaleX(0)}
+@media (max-width:899px){.top nav{display:none}.top .btn{margin-left:auto}}
+@media (min-width:1200px){.progress{display:none}}
+
+/* ---------- Botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;
+  font:700 16px/1 var(--head);text-decoration:none;cursor:pointer;border:0;transition:transform .15s var(--ease),background .15s,box-shadow .15s}
+.btn svg{width:20px;height:20px}
+.btn-primary{background:var(--trunk);color:var(--on)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px -8px var(--trunk)}
+.btn-primary:active{transform:translateY(0) scale(.98)}
+.btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink3);background:var(--surface)}
+.btn-sm{min-height:44px;padding:0 18px;font-size:15px}
+.btn-lg{min-height:60px;padding:0 32px;font-size:19px}
+.mini-cta{display:inline-flex;align-items:center;gap:6px;margin-top:22px;font:700 15px/1 var(--head);color:var(--trunk);text-decoration:none;padding:12px 0}
+.mini-cta:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* ---------- Riel de recorrido (escritorio) ---------- */
+.rail{position:fixed;left:28px;top:50%;transform:translateY(-50%);z-index:40;display:none}
+@media (min-width:1200px){.rail{display:block}}
+.rail ol{list-style:none;position:relative;display:flex;flex-direction:column;gap:30px;padding:4px 0}
+.rail ol::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:4px;border-radius:2px;background:var(--rule)}
+.rail .fill{position:absolute;z-index:1;left:8px;top:14px;width:4px;border-radius:2px;background:var(--trunk);height:calc(100% - 28px);transform-origin:50% 0;transform:scaleY(0)}
+.rail a i{position:relative;z-index:2}
+.rail a{position:relative;display:flex;align-items:center;gap:12px;text-decoration:none;font:700 12px/1 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);transition:color .2s}
+.rail a i{width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--rule);transition:border-color .2s,background .2s;flex:none}
+.rail a.on{color:var(--ink)}
+.rail a.on i{border-color:var(--c,var(--trunk))}
+.rail a.done i{background:var(--c,var(--trunk));border-color:var(--c,var(--trunk))}
+.rail a span{opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s}
+.rail:hover a span,.rail a.on span{opacity:1;transform:none}
+.rail a:focus-visible span{opacity:1}
+
+/* ---------- Estructura ---------- */
+main{position:relative}
+.wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+section{position:relative}
+.chapter{padding:clamp(88px,12vw,160px) 0}
+.plate{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:5px;background:var(--c,var(--trunk));color:var(--on);
+  font:700 12px/1 var(--head);letter-spacing:.1em;text-transform:uppercase}
+.plate.dark-text{color:#15171A}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.02em;line-height:1.05}
+h2{font-size:clamp(2rem,4.4vw,3.4rem);font-weight:800;margin:18px 0 18px;max-width:16ch;text-wrap:balance}
+h3{font-size:1.2rem;font-weight:700;letter-spacing:-.01em}
+.lead{font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--ink2);max-width:52ch;text-wrap:pretty}
+.split{display:grid;gap:clamp(32px,6vw,80px);align-items:center}
+@media (min-width:900px){.split{grid-template-columns:1fr 1fr}.split.rev>:first-child{order:2}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r)}
+
+/* ---------- Hero ---------- */
+.hero{min-height:100svh;display:flex;align-items:center;padding:110px 0 60px}
+.hero .split{grid-template-columns:1fr}
+@media (min-width:900px){.hero .split{grid-template-columns:1.05fr 1fr}}
+.wordmark{width:min(260px,62vw);height:auto;margin-bottom:28px}
+.hero h1{font-size:clamp(2.5rem,6vw,4.6rem);font-weight:800;max-width:13ch;text-wrap:balance}
+.hero h1 .w{display:inline-block}
+.hero .lead{margin:22px 0 32px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero-note{margin-top:18px;font-size:14px;color:var(--ink3)}
+.map{width:100%;height:auto;max-height:70svh;overflow:visible}
+.scroll-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font:700 11px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.scroll-hint i{width:4px;height:34px;border-radius:2px;background:linear-gradient(var(--trunk),transparent)}
+
+/* ---------- Problema ---------- */
+.problem{min-height:110vh;display:flex;align-items:center}
+.problem .stage{position:relative;height:340px;margin-top:40px}
+.problem .chip{position:absolute;z-index:1;left:min(var(--x),calc(100% - 215px));top:var(--y);display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:999px;background:var(--surface);border:1px solid var(--rule);font:500 15px/1 var(--body);white-space:nowrap;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}
+.problem .chip svg{width:18px;height:18px;color:var(--ink3)}
+.problem .oneline{position:absolute;left:0;right:0;top:50%;height:6px;border-radius:3px;background:var(--trunk);transform-origin:0 50%}
+@media (max-width:759px){
+  .problem .stage{height:420px}
+  .problem .oneline{left:16px;right:auto;top:0;bottom:0;width:6px;height:auto;transform-origin:50% 0}
+}
+.problem .after{margin-top:24px;font:800 clamp(1.4rem,3vw,2rem)/1.2 var(--head);color:var(--trunk)}
+
+/* ---------- Teléfono ---------- */
+.phone{width:min(320px,82vw);aspect-ratio:9/18.5;margin-inline:auto;border-radius:44px;background:var(--surface);border:10px solid var(--ink);box-shadow:0 40px 80px -40px rgba(0,0,0,.45);overflow:hidden;position:relative;display:flex;flex-direction:column}
+@media (prefers-color-scheme:dark){.phone{border-color:#2B3036}}
+.phone .status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font:500 12px/1 var(--body);color:var(--ink2)}
+.phone .appbar{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 18px 4px}
+.phone .appbar small{font-size:12px;color:var(--ink3)}
+.phone .appbar b{display:block;font:800 22px/1.1 var(--head);letter-spacing:-.02em}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--head);color:#fff;background:var(--naranja)}
+.phone .screen{flex:1;padding:6px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.phone .mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.phone .mini div{background:var(--muted);border-radius:12px;padding:10px;font-size:11px;color:var(--ink2)}
+.phone .mini b{display:block;font:800 16px/1.2 var(--head);color:var(--ink)}
+.diagram text{font:500 11.5px var(--body);fill:var(--ink2)}
+.diagram text.sig{font-size:10px;fill:var(--ink3)}
+.diagram .lab{font:700 9.5px var(--head);letter-spacing:.1em;fill:#fff}
+
+/* ---------- Hoy fijado ---------- */
+.hoy{min-height:100vh;display:flex;align-items:center;padding:100px 0 40px}
+.hoy .phone{width:min(320px,82vw,calc((100svh - 130px) * 9 / 18.5))}
+.steps{position:relative;margin-top:28px;min-height:150px}
+.step{display:flex;gap:16px;align-items:flex-start;padding:14px 0;opacity:.35;transition:opacity .3s}
+.step.on{opacity:1}
+.step i{flex:none;width:22px;height:22px;margin-top:3px;border-radius:50%;border:4px solid var(--trunk);background:var(--bg);transition:background .3s}
+.step.on i{background:var(--trunk)}
+.step b{display:block;font:700 1.15rem/1.3 var(--head)}
+.step span{color:var(--ink2);font-size:15.5px}
+.counter{font:800 clamp(2.6rem,5vw,3.6rem)/1 var(--head);letter-spacing:-.03em;margin-top:10px}
+.counter small{font-size:.4em;font-weight:700;color:var(--ink3);letter-spacing:0}
+
+/* ---------- Tareas ---------- */
+.duo{display:flex;align-items:center;justify-content:center;gap:0;position:relative}
+.duo .phone{width:min(230px,42vw);border-width:8px;border-radius:34px}
+.duo .link{width:min(120px,12vw);height:60px;flex:none}
+.trow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:var(--muted);font-size:12.5px;position:relative}
+.trow small{display:block;font-size:10.5px;color:var(--ink3)}
+.ring{flex:none;width:20px;height:20px;border-radius:50%;border:3.5px solid var(--c);position:relative}
+.ring::after{content:"";position:absolute;inset:-1px;border-radius:50%;background:var(--c);transform:scale(var(--f,0));transition:none}
+.toast{position:absolute;left:10px;right:10px;bottom:14px;padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:11.5px;display:flex;gap:8px;align-items:center}
+.toast i{width:8px;height:8px;border-radius:50%;background:var(--naranja);flex:none}
+@media (max-width:599px){
+  .duo .phone{width:45vw;border-width:6px;border-radius:24px}
+  .duo .link{width:6vw}
+  .duo .screen{padding:10px 7px!important}
+  .duo .status{padding:0 12px;font-size:10px}
+  .trow{font-size:11px;gap:7px;padding:8px 7px}
+  .trow small{font-size:9.5px}
+  .ring{width:15px;height:15px;border-width:3px}
+  .toast{font-size:10px;left:6px;right:6px}
+}
+.tap{position:absolute;width:44px;height:44px;border-radius:50%;background:var(--naranja);opacity:0;left:2px;top:50%;margin-top:-22px;pointer-events:none}
+.feats{display:grid;gap:14px;margin-top:30px}
+@media (min-width:600px){.feats{grid-template-columns:1fr 1fr}}
+.feat{display:flex;gap:12px;align-items:flex-start}
+.feat svg{flex:none;width:24px;height:24px;color:var(--c,var(--trunk));margin-top:2px}
+.feat b{display:block;font:700 1rem/1.3 var(--head)}
+.feat span{font-size:15px;color:var(--ink2)}
+
+/* ---------- Hábitos ---------- */
+.ringwrap{position:relative;width:min(360px,80vw);margin-inline:auto}
+.ringwrap .center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringwrap .center b{font:800 clamp(3rem,7vw,4.4rem)/1 var(--head);letter-spacing:-.03em}
+.ringwrap .center span{font-size:14px;color:var(--ink3)}
+.ringwrap text{font:700 13px var(--head);fill:var(--ink2)}
+
+/* ---------- Dinero (bento) ---------- */
+.bento{display:grid;gap:14px;margin-top:44px;grid-template-columns:1fr}
+@media (min-width:760px){.bento{grid-template-columns:repeat(6,1fr)}.b-bal{grid-column:span 3}.b-mov{grid-column:span 3;grid-row:span 2}.b-pay{grid-column:span 3}.b-debt{grid-column:span 2}.b-imp{grid-column:span 4}}
+.bento .card{padding:22px}
+.bento h3{margin-bottom:6px}
+.bento .sub{font-size:14px;color:var(--ink3)}
+.big{font:800 clamp(2.2rem,4.5vw,3.2rem)/1 var(--head);letter-spacing:-.03em;margin:14px 0 10px}
+.bars{display:flex;gap:6px;margin-top:14px}
+.bars div{height:10px;border-radius:5px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--ink2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.mov{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.mov:last-child{border-bottom:0}
+.mov .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.mov div{flex:1;min-width:0}
+.mov b{display:block;font:500 15px/1.3 var(--body)}
+.mov small{font-size:12.5px;color:var(--ink3)}
+.mov .amt{font:700 15px/1 var(--head)}
+.mov .amt.in{color:var(--verde)}
+.payline{margin-top:18px}
+.payline svg{width:100%;height:auto;overflow:visible}
+.payline text{font:500 11px var(--body);fill:var(--ink2)}
+.debtbar{height:12px;border-radius:6px;background:var(--muted);margin:16px 0 8px;overflow:hidden}
+.debtbar div{height:100%;width:62%;border-radius:6px;background:var(--magenta);transform-origin:0 50%}
+.imp{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center;margin-top:12px}
+.shot{aspect-ratio:9/16;border-radius:12px;background:var(--muted);padding:10px 8px;display:flex;flex-direction:column;gap:7px;border:1px solid var(--rule)}
+.shot i{height:7px;border-radius:4px;background:var(--rule)}
+.shot i:nth-child(odd){width:70%}
+.irow{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;background:var(--muted);font-size:13.5px;margin-bottom:6px}
+.irow em{font-style:normal;font-size:11.5px;color:var(--ink3);display:block}
+.irow b{font:700 13.5px/1.4 var(--head)}
+
+/* ---------- Garaje ---------- */
+.km{margin-top:48px;padding:28px 24px 22px}
+.km svg{width:100%;height:auto;overflow:visible}
+.km text{font:500 13px var(--body);fill:var(--ink2)}
+.km text.k{font:700 12px var(--head);fill:var(--ink3)}
+.km-read{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:10px}
+.km-read b{font:800 clamp(1.8rem,3.6vw,2.6rem)/1 var(--head);letter-spacing:-.02em}
+.km-read span{color:var(--ink2)}
+.docs{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.doc{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--muted);font-size:14px}
+.doc i{width:12px;height:12px;border-radius:50%;border:3px solid var(--c);flex:none}
+.doc b{font-family:var(--head)}
+
+/* ---------- Un registro ---------- */
+.once{display:grid;gap:18px;margin-top:48px;align-items:center}
+@media (min-width:900px){.once{grid-template-columns:1fr 1.1fr 1fr}}
+.once .src{padding:22px;text-align:center}
+.once .src .amt{font:800 2rem/1 var(--head);margin:10px 0 6px}
+.once .dest{padding:18px 20px;display:flex;gap:14px;align-items:center}
+.once .dest svg{width:28px;height:28px;flex:none}
+.once .dest b{display:block;font:700 1rem/1.3 var(--head)}
+.once .dest span{font-size:14px;color:var(--ink3)}
+.once .dests{display:grid;gap:14px}
+.once .wire{width:100%;height:auto;display:none}
+@media (min-width:900px){.once .wire{display:block}}
+.principles{display:grid;gap:14px;margin-top:40px}
+@media (min-width:760px){.principles{grid-template-columns:repeat(3,1fr)}}
+.principles .card{padding:22px}
+.principles svg{width:26px;height:26px;color:var(--trunk);margin-bottom:12px}
+.principles p{font-size:15px;color:var(--ink2);margin-top:6px}
+
+/* ---------- Dónde ---------- */
+.devices{display:grid;gap:14px;margin-top:44px}
+@media (min-width:760px){.devices{grid-template-columns:repeat(3,1fr)}}
+.device{padding:26px}
+.device svg{width:34px;height:34px;color:var(--trunk);margin-bottom:16px}
+.device p{font-size:15px;color:var(--ink2);margin-top:6px}
+kbd{font:700 12px/1 var(--head);padding:4px 7px;border-radius:5px;background:var(--muted);border:1px solid var(--rule)}
+
+/* ---------- Final ---------- */
+.final{padding:clamp(100px,14vw,180px) 0 80px;text-align:center}
+.final h2{margin-inline:auto;max-width:18ch}
+.final .lead{margin-inline:auto}
+.route{width:min(760px,100%);margin:48px auto 40px;height:auto;overflow:visible}
+.route text{font:500 14px var(--body);fill:var(--ink2)}
+.route text.t{font:800 16px var(--head);fill:var(--ink)}
+.final .ctas{justify-content:center}
+footer{border-top:1px solid var(--rule);padding:28px 0 40px;color:var(--ink3);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+footer nav{display:flex;gap:20px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<!-- Encabezado -->
+<header class="top" id="top">
+  <a class="brand" href="#inicio" aria-label="Nido, inicio">
+    <svg viewBox="0 0 60 68" aria-hidden="true"><path d="M8 58 L8 21.56 Q8 10 14.41 19.62 L33.59 48.38 Q40 58 40 46.44 L40 15 Q40 10 45 10 L55 10" fill="none" stroke="#D9480F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="58" r="6.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/></svg>
+    Nido
+  </a>
+  <nav aria-label="Secciones">
+    <a href="#hoy">Cómo funciona</a>
+    <a href="#dinero">Dinero</a>
+    <a href="#garaje">Garaje</a>
+    <a href="#donde">Dónde usarlo</a>
+  </nav>
+  <a class="btn btn-primary btn-sm" href="#empieza">Usar Nido</a>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+
+<!-- Riel de recorrido -->
+<nav class="rail" aria-label="Recorrido">
+  <div class="fill" aria-hidden="true"></div>
+  <ol>
+    <li><a href="#inicio" style="--c:var(--trunk)"><i></i><span>Inicio</span></a></li>
+    <li><a href="#hoy" style="--c:var(--trunk)"><i></i><span>Hoy</span></a></li>
+    <li><a href="#tareas" style="--c:var(--naranja)"><i></i><span>Tareas</span></a></li>
+    <li><a href="#habitos" style="--c:var(--teal)"><i></i><span>Hábitos</span></a></li>
+    <li><a href="#dinero" style="--c:var(--ambar)"><i></i><span>Dinero</span></a></li>
+    <li><a href="#garaje" style="--c:var(--verde)"><i></i><span>Garaje</span></a></li>
+    <li><a href="#empieza" style="--c:var(--magenta)"><i></i><span>Tu casa</span></a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- 0 · Inicio -->
+<section class="hero" id="inicio" data-st="0">
+  <div class="wrap split">
+    <div>
+      <svg class="wordmark" viewBox="-6 -2 222 72" role="img" aria-label="Nido">
+        <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+          <path class="wm" d="M8 58 L8 21.56 Q8 10 14.41 19.62 L33.59 48.38 Q40 58 40 46.44 L40 15 Q40 10 45 10 L55 10" stroke="#D9480F" pathLength="1"/>
+          <path class="wm" d="M55 10 L65 10 Q70 10 70 15 L70 53 Q70 58 75 58 L85 58" stroke="#3B5BDB" pathLength="1"/>
+          <path class="wm" d="M85 58 L95 58 Q100 58 100 53 L100 17 Q100 10 107 10 L113.1 10 Q116 10 118.05 12.05 L129.95 23.95 Q132 26 132 28.9 L132 39.1 Q132 42 129.95 44.05 L118.05 55.95 Q116 58 113.1 58 L98 58" stroke="#0A7F6F" pathLength="1"/>
+          <path class="wm" d="M132 34 L146 34" stroke="#0A7F6F" pathLength="1"/>
+          <path class="wm" d="M146 34 L160 34 A24 24 0 1 1 208 34 A24 24 0 1 1 160 34" stroke="#C2255C" pathLength="1"/>
+        </g>
+        <circle cx="8" cy="58" r="6.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/>
+        <g class="xfer" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.2">
+          <rect x="51.25" y="1.5" width="7.5" height="17" rx="3.75"/>
+          <rect x="81.25" y="49.5" width="7.5" height="17" rx="3.75"/>
+          <rect x="142.25" y="25.5" width="7.5" height="17" rx="3.75"/>
+        </g>
+      </svg>
+      <h1 id="h1"><span class="w">La</span> <span class="w">casa</span> <span class="w">de</span> <span class="w">los</span> <span class="w">dos,</span> <span class="w">en</span> <span class="w">una</span> <span class="w">sola</span> <span class="w">línea.</span></h1>
+      <p class="lead hero-in">Tareas, hábitos, plata y vehículos del hogar en un solo lugar. Cada uno tiene su línea; lo que comparten va al tronco.</p>
+      <div class="ctas hero-in">
+        <a class="btn btn-primary" href="#empieza">Usar Nido en el navegador
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="#empieza">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar para Android</a>
+      </div>
+      <p class="hero-note hero-in">Gratis · Para el celular, el navegador y el computador</p>
+    </div>
+    <svg class="map" viewBox="0 0 520 470" aria-hidden="true">
+      <!-- rieles tenues -->
+      <g fill="none" stroke="var(--rule)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-20 100 L140 100 Q185 100 210 135 L250 195"/>
+        <path d="M540 70 L390 70 Q345 70 320 105 L280 195"/>
+        <path d="M265 205 L265 470"/>
+        <path d="M-20 420 L120 420 Q165 420 195 390 L240 345 L255 345"/>
+      </g>
+      <g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+        <path class="ml" id="mOrange" d="M-20 100 L140 100 Q185 100 210 135 L250 195" stroke="var(--naranja)" pathLength="1"/>
+        <path class="ml" id="mTeal" d="M540 70 L390 70 Q345 70 320 105 L280 195" stroke="var(--teal)" pathLength="1"/>
+        <path class="ml" id="mTrunk" d="M265 205 L265 470" stroke="var(--trunk)" pathLength="1"/>
+        <path class="ml ml-you" d="M-20 420 L120 420 Q165 420 195 390 L240 345 L255 345" stroke="var(--magenta)" stroke-dasharray="0.02 0.03" pathLength="1"/>
+      </g>
+      <!-- estaciones -->
+      <g class="mst" stroke-width="5">
+        <circle cx="50" cy="100" r="11" fill="var(--naranja)" stroke="var(--naranja)"/>
+        <circle cx="120" cy="100" r="11" fill="var(--bg)" stroke="var(--naranja)"/>
+        <circle cx="470" cy="70" r="11" fill="var(--teal)" stroke="var(--teal)"/>
+        <circle cx="400" cy="70" r="11" fill="var(--teal)" stroke="var(--teal)"/>
+        <circle cx="265" cy="275" r="11" fill="var(--trunk)" stroke="var(--trunk)"/>
+        <circle cx="265" cy="345" r="11" fill="var(--bg)" stroke="var(--trunk)"/>
+        <circle cx="265" cy="415" r="11" fill="var(--bg)" stroke="var(--trunk)"/>
+      </g>
+      <rect class="mst" x="244" y="186" width="42" height="22" rx="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>
+      <!-- placas -->
+      <g class="mplate">
+        <rect x="20" y="58" width="66" height="22" rx="4" fill="var(--naranja)"/><text x="53" y="73.5" text-anchor="middle" font-family="Schibsted Grotesk" font-weight="700" font-size="11" letter-spacing="1.3" fill="#fff">LAURA</text>
+        <rect x="420" y="28" width="74" height="22" rx="4" fill="var(--teal)"/><text x="457" y="43.5" text-anchor="middle" font-family="Schibsted Grotesk" font-weight="700" font-size="11" letter-spacing="1.3" fill="#fff">DANIEL</text>
+        <rect x="288" y="264" width="78" height="22" rx="4" fill="var(--trunk)"/><text x="327" y="279.5" text-anchor="middle" font-family="Schibsted Grotesk" font-weight="700" font-size="11" letter-spacing="1.3" fill="#fff">LOS DOS</text>
+        <text class="you-lab" x="20" y="400" font-family="Schibsted Grotesk" font-weight="800" font-size="14" fill="var(--magenta)">+ tu línea</text>
+      </g>
+      <!-- trenes -->
+      <g class="train" id="trainA"><rect x="-13" y="-6" width="26" height="12" rx="6" fill="var(--ink)"/></g>
+      <g class="train" id="trainB"><rect x="-13" y="-6" width="26" height="12" rx="6" fill="var(--ink)"/></g>
+    </svg>
+  </div>
+  <div class="scroll-hint" aria-hidden="true">Baja<i></i></div>
+</section>
+
+<!-- 1 · Problema -->
+<section class="problem chapter" id="problema">
+  <div class="wrap">
+    <span class="plate" style="--c:var(--ink)">El problema</span>
+    <h2>Hoy la casa vive en cinco lugares.</h2>
+    <p class="lead">Quién sacó la basura, cuánto se fue en mercado, cuándo vence el SOAT. Todo está en algún lado, y nunca en el mismo.</p>
+    <div class="stage" aria-hidden="true">
+      <div class="oneline"></div>
+      <div class="chip" style="--x:2%;--y:6%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>El chat de la casa</div>
+      <div class="chip" style="--x:30%;--y:72%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Una nota del celular</div>
+      <div class="chip" style="--x:44%;--y:0%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>El Excel de gastos</div>
+      <div class="chip" style="--x:66%;--y:66%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>La libreta del carro</div>
+      <div class="chip" style="--x:76%;--y:10%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>La memoria de alguien</div>
+    </div>
+    <p class="after">Nido lo pone todo en una sola línea.</p>
+  </div>
+</section>
+
+<!-- 2 · Hoy (fijado) -->
+<section class="hoy" id="hoy" data-st="1">
+  <div class="wrap split">
+    <div>
+      <span class="plate" style="--c:var(--trunk)">Estación 1 · Hoy</span>
+      <h2>El día de la casa, de un vistazo.</h2>
+      <div class="counter num" aria-live="off"><span id="hoyCount">7</span> de 7 <small>hechas hoy</small></div>
+      <div class="steps">
+        <div class="step on" data-step="0"><i></i><div><b>Cada uno tiene su línea</b><span>Tu color firma lo que haces. Sin preguntar quién lo hizo.</span></div></div>
+        <div class="step" data-step="1"><i></i><div><b>Lo compartido va al tronco</b><span>Las tareas de los dos se juntan en la línea azul.</span></div></div>
+        <div class="step" data-step="2"><i></i><div><b>Tocas una estación y se llena</b><span>Anillo es pendiente; llena es hecha; con marca roja, atrasada.</span></div></div>
+      </div>
+      <a class="mini-cta" href="#empieza">Pruébalo en el navegador →</a>
+    </div>
+    <div class="phone" aria-label="Pantalla Hoy de Nido con el diagrama del día" role="img">
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="appbar"><div><small>lunes 24 de noviembre</small><b><span class="num" id="hoyCount2">7</span> de 7 hechas</b></div><span class="avatar">L</span></div>
+      <div class="screen">
+        <svg class="diagram" viewBox="0 0 300 380">
+          <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".22">
+            <path d="M55 40 L55 205 Q55 230 90 250 L90 362" stroke="var(--naranja)"/>
+            <path d="M115 40 L115 205 Q115 230 90 250" stroke="var(--teal)"/>
+            <path d="M90 250 L90 362" stroke="var(--trunk)"/>
+          </g>
+          <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+            <path class="hp" id="hpO" d="M55 40 L55 205 Q55 230 90 250" stroke="var(--naranja)" pathLength="1"/>
+            <path class="hp" id="hpT" d="M115 40 L115 205 Q115 230 90 250" stroke="var(--teal)" pathLength="1"/>
+            <path class="hp" id="hpK" d="M90 250 L90 362" stroke="var(--trunk)" pathLength="1"/>
+          </g>
+          <rect x="30" y="16" width="50" height="18" rx="3" fill="var(--naranja)"/><text class="lab" x="55" y="28.5" text-anchor="middle">LAURA</text>
+          <rect x="88" y="16" width="56" height="18" rx="3" fill="var(--teal)"/><text class="lab" x="116" y="28.5" text-anchor="middle">DANIEL</text>
+          <!-- estaciones: anillo + relleno -->
+          <g stroke-width="4.5">
+            <g class="hs" data-c="var(--naranja)"><circle cx="55" cy="70" r="9" fill="var(--surface)" stroke="var(--naranja)"/><circle class="f" cx="55" cy="70" r="9" fill="var(--naranja)"/></g>
+            <g class="hs"><circle cx="115" cy="105" r="9" fill="var(--surface)" stroke="var(--teal)"/><circle class="f" cx="115" cy="105" r="9" fill="var(--teal)"/></g>
+            <g class="hs"><circle cx="55" cy="140" r="9" fill="var(--surface)" stroke="var(--naranja)"/><circle class="f" cx="55" cy="140" r="9" fill="var(--naranja)"/></g>
+            <g class="hs"><circle cx="115" cy="180" r="9" fill="var(--surface)" stroke="var(--teal)"/><circle class="f" cx="115" cy="180" r="9" fill="var(--teal)"/></g>
+            <g class="hs"><circle cx="90" cy="275" r="9" fill="var(--surface)" stroke="var(--trunk)"/><circle class="f" cx="90" cy="275" r="9" fill="var(--trunk)"/></g>
+            <g class="hs"><circle cx="90" cy="315" r="9" fill="var(--surface)" stroke="var(--trunk)"/><circle class="f" cx="90" cy="315" r="9" fill="var(--trunk)"/></g>
+            <g class="hs"><circle cx="90" cy="352" r="9" fill="var(--surface)" stroke="var(--trunk)"/><circle class="f" cx="90" cy="352" r="9" fill="var(--trunk)"/></g>
+          </g>
+          <text x="140" y="74">Sacar la basura</text><text class="sig" x="140" y="87">Laura · 7:10</text>
+          <text x="140" y="109">Pagar el internet</text><text class="sig" x="140" y="122">Daniel · 8:02</text>
+          <text x="140" y="144">Regar las plantas</text><text class="sig" x="140" y="157">Laura · 12:30</text>
+          <text x="140" y="184">Hacer mercado</text><text class="sig" x="140" y="197">Daniel · 17:45</text>
+          <rect x="104" y="232" width="54" height="16" rx="3" fill="var(--trunk)"/><text class="lab" x="131" y="243.5" text-anchor="middle">LOS DOS</text>
+          <text x="110" y="279">Lavar la ropa</text>
+          <text x="110" y="319">Limpiar la cocina</text>
+          <text x="110" y="356">Revisar el mes</text>
+        </svg>
+        <div class="mini"><div>Hábitos<b>3 de 4</b></div><div>El mes<b class="num">$ 2,1 M</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Tareas -->
+<section class="chapter" id="tareas" data-st="2">
+  <div class="wrap split rev">
+    <div>
+      <span class="plate" style="--c:var(--naranja)">Estación 2 · Tareas</span>
+      <h2>Lo que hace uno, el otro lo ve en segundos.</h2>
+      <p class="lead">Las tareas se sincronizan en tiempo real entre los dos celulares, firmadas con el color de quien las cumplió.</p>
+      <div class="feats" style="--c:var(--naranja)">
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><div><b>Recurrentes</b><span>Diarias, ciertos días de la semana o cada mes.</span></div></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><div><b>Alarma si es urgente</b><span>Prioridad alta suena a pantalla completa, como un despertador.</span></div></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>Recordatorios</b><span>A la hora, o 10, 30 o 60 minutos antes.</span></div></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 6 4.8"/></svg><div><b>Mías o de los dos</b><span>Filtra lo tuyo, lo compartido o todo.</span></div></div>
+      </div>
+    </div>
+    <div class="duo" aria-label="Dos celulares: Laura completa una tarea y aparece hecha en el celular de Daniel" role="img">
+      <div class="phone" id="phA">
+        <div class="status"><span>9:41</span><span>Laura</span></div>
+        <div class="screen" style="gap:8px;padding-top:14px">
+          <div class="trow"><span class="ring" style="--c:var(--naranja);--f:1"></span><div>Sacar la basura<small>Hecha · 7:10</small></div></div>
+          <div class="trow" id="rowA"><span class="tap" id="tapA"></span><span class="ring" id="ringA" style="--c:var(--naranja);--f:1"></span><div>Lavar los platos<small>Compartida · hoy</small></div></div>
+          <div class="trow"><span class="ring" style="--c:var(--trunk)"></span><div>Lavar la ropa<small>Compartida · hoy</small></div></div>
+          <div class="trow"><span class="ring" style="--c:var(--naranja)"></span><div>Llamar al plomero<small>Mañana</small></div></div>
+        </div>
+      </div>
+      <svg class="link" viewBox="0 0 120 60" aria-hidden="true">
+        <path d="M4 30 L116 30" stroke="var(--rule)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>
+        <circle id="pulse" cx="4" cy="30" r="7" fill="var(--naranja)"/>
+      </svg>
+      <div class="phone" id="phB">
+        <div class="status"><span>9:41</span><span>Daniel</span></div>
+        <div class="screen" style="gap:8px;padding-top:14px">
+          <div class="trow"><span class="ring" style="--c:var(--naranja);--f:1"></span><div>Sacar la basura<small>Laura · 7:10</small></div></div>
+          <div class="trow"><span class="ring" id="ringB" style="--c:var(--naranja);--f:1"></span><div>Lavar los platos<small id="sigB">Laura · ahora</small></div></div>
+          <div class="trow"><span class="ring" style="--c:var(--trunk)"></span><div>Lavar la ropa<small>Compartida · hoy</small></div></div>
+          <div class="trow"><span class="ring" style="--c:var(--teal)"></span><div>Cambiar el filtro<small>Viernes</small></div></div>
+          <div class="toast" id="toastB"><i></i>Laura completó «Lavar los platos»</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Hábitos -->
+<section class="chapter" id="habitos" data-st="3">
+  <div class="wrap split">
+    <div>
+      <span class="plate" style="--c:var(--teal)">Estación 3 · Hábitos</span>
+      <h2>Tu semana es una línea circular.</h2>
+      <p class="lead">Cada día es una estación. Un toque suma; el anillo se llena con tu progreso y Nido lleva la racha, el récord y el porcentaje por ti.</p>
+      <div class="feats" style="--c:var(--teal)">
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><div><b>Racha y récord</b><span>Calculados de tus registros, nunca a mano.</span></div></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Tuyos o compartidos</b><span>Tu pareja ve solo los que decides mostrar.</span></div></div>
+      </div>
+    </div>
+    <div class="ringwrap" aria-label="Anillo de la semana con los siete días cumplidos y racha de 12 días" role="img">
+      <svg viewBox="0 0 300 300">
+        <circle cx="150" cy="150" r="110" fill="none" stroke="var(--teal)" stroke-opacity=".2" stroke-width="12"/>
+        <circle id="arc" cx="150" cy="150" r="110" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" pathLength="1" transform="rotate(-90 150 150)"/>
+        <g id="days" stroke-width="5"></g>
+      </svg>
+      <div class="center"><b class="num" id="streak">12</b><span>días de racha · récord 21</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Dinero -->
+<section class="chapter" id="dinero" data-st="4">
+  <div class="wrap">
+    <span class="plate dark-text" style="--c:var(--ambar)">Estación 4 · Dinero</span>
+    <h2>Cuánto entra, cuánto se va y quién lo registró.</h2>
+    <p class="lead">Registra un gasto en segundos con el teclado abierto. Del hogar o solo tuyo: lo personal no lo ve nadie más, ni siquiera tu pareja.</p>
+    <div class="bento">
+      <div class="card b-bal">
+        <h3>Libre este mes</h3><span class="sub">Ingresos − gastos − ahorro</span>
+        <div class="big num" id="bal">$ 1.240.000</div>
+        <div class="bars" aria-hidden="true"><div style="flex:52;background:var(--naranja)"></div><div style="flex:30;background:var(--teal)"></div><div style="flex:18;background:var(--trunk)"></div></div>
+        <div class="legend"><span><i style="background:var(--naranja)"></i>Mercado</span><span><i style="background:var(--teal)"></i>Servicios</span><span><i style="background:var(--trunk)"></i>Vehículos</span></div>
+      </div>
+      <div class="card b-mov">
+        <h3>Movimientos</h3><span class="sub">Cada uno firmado con su color</span>
+        <div style="margin-top:8px">
+          <div class="mov"><span class="dot" style="background:var(--naranja)"></span><div><b>Mercado D1</b><small>Laura · hoy</small></div><span class="amt num">−$ 86.400</span></div>
+          <div class="mov"><span class="dot" style="background:var(--teal)"></span><div><b>Gasolina</b><small>Daniel · hoy</small></div><span class="amt num">−$ 60.000</span></div>
+          <div class="mov"><span class="dot" style="background:var(--naranja)"></span><div><b>Salario</b><small>Laura · ayer</small></div><span class="amt in num">+$ 3.200.000</span></div>
+          <div class="mov"><span class="dot" style="background:var(--teal)"></span><div><b>Ahorro viaje</b><small>Daniel · ayer</small></div><span class="amt num">$ 200.000</span></div>
+          <div class="mov"><span class="dot" style="background:var(--naranja)"></span><div><b>Farmacia</b><small>Laura · sáb</small></div><span class="amt num">−$ 32.900</span></div>
+        </div>
+      </div>
+      <div class="card b-pay">
+        <h3>Pagos del mes</h3><span class="sub">Lleno: pagado · anillo: pendiente · rojo: vencido</span>
+        <div class="payline">
+          <svg viewBox="0 0 400 70" aria-hidden="true">
+            <path d="M20 22 L380 22" stroke="var(--ambar)" stroke-width="6" stroke-linecap="round"/>
+            <g class="pst" stroke-width="4.5">
+              <circle cx="20" cy="22" r="10" fill="var(--ambar)" stroke="var(--ambar)"/>
+              <circle cx="110" cy="22" r="10" fill="var(--ambar)" stroke="var(--ambar)"/>
+              <circle cx="200" cy="22" r="10" fill="var(--ambar)" stroke="var(--ambar)"/>
+              <circle cx="290" cy="22" r="10" fill="var(--surface)" stroke="var(--ambar)"/>
+              <g><circle cx="380" cy="22" r="10" fill="var(--surface)" stroke="var(--ambar)"/><path d="M374 22h12" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/></g>
+            </g>
+            <text x="20" y="56" text-anchor="middle">Arriendo</text><text x="110" y="56" text-anchor="middle">Luz</text><text x="200" y="56" text-anchor="middle">Internet</text><text x="290" y="56" text-anchor="middle">Agua</text><text x="380" y="56" text-anchor="middle">Celular</text>
+          </svg>
+        </div>
+      </div>
+      <div class="card b-debt">
+        <h3>Deuda de la moto</h3><span class="sub">Cuota el 15 · faltan 7</span>
+        <div class="debtbar"><div id="debt"></div></div>
+        <span class="sub num">$ 3,1 M de $ 5 M</span>
+      </div>
+      <div class="card b-imp">
+        <h3>Importa la captura del banco</h3><span class="sub">Nido lee la imagen y la convierte en movimientos. Tú revisas y guardas.</span>
+        <div class="imp">
+          <div class="shot" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="irows">
+            <div class="irow"><div>Éxito Laureles<em>Mercado · 15 nov</em></div><b class="num">−$ 142.300</b></div>
+            <div class="irow"><div>Terpel EDS<em>Vehículos · 15 nov</em></div><b class="num">−$ 50.000</b></div>
+            <div class="irow"><div>Nómina<em>Salario · 14 nov</em></div><b class="num" style="color:var(--verde)">+$ 2.850.000</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a class="mini-cta" href="#empieza">Pruébalo en el navegador →</a>
+  </div>
+</section>
+
+<!-- 6 · Garaje -->
+<section class="chapter" id="garaje" data-st="5">
+  <div class="wrap">
+    <span class="plate" style="--c:var(--verde)">Estación 5 · Garaje</span>
+    <h2>«¿Cuándo toca el aceite?» ya tiene respuesta.</h2>
+    <p class="lead">Motos y carros con su historial, sus gastos y una línea de kilometraje que avisa antes de cada mantenimiento.</p>
+    <div class="card km">
+      <div class="km-read"><b class="num" id="kmNow">19.750 km</b><span id="kmLeft">Faltan 250 km para el aceite</span></div>
+      <svg viewBox="0 0 800 130" aria-label="Línea de kilometraje de la moto, cerca del próximo cambio de aceite" role="img">
+        <path d="M40 50 L760 50" stroke="var(--verde)" stroke-opacity=".22" stroke-width="10" stroke-linecap="round"/>
+        <path id="kmFill" d="M40 50 L760 50" stroke="var(--verde)" stroke-width="10" stroke-linecap="round" pathLength="1"/>
+        <g stroke-width="5">
+          <circle cx="40" cy="50" r="12" fill="var(--verde)" stroke="var(--verde)"/>
+          <circle cx="360" cy="50" r="12" fill="var(--verde)" stroke="var(--verde)"/>
+          <circle id="oilSt" cx="680" cy="50" r="14" fill="var(--surface)" stroke="var(--verde)"/>
+        </g>
+        <text x="40" y="92" text-anchor="middle">Aceite</text><text class="k" x="40" y="110" text-anchor="middle">16.000</text>
+        <text x="360" y="92" text-anchor="middle">Frenos</text><text class="k" x="360" y="110" text-anchor="middle">18.000</text>
+        <text x="680" y="92" text-anchor="middle" style="font-weight:700;fill:var(--ink)">Próximo aceite</text><text class="k" x="680" y="110" text-anchor="middle">20.000</text>
+        <g id="moto" transform="translate(640 50)">
+          <circle r="20" fill="var(--ink)"/>
+          <g fill="none" stroke="var(--bg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(-10 -10) scale(.84)"><circle cx="5" cy="17" r="3.2"/><circle cx="19" cy="17" r="3.2"/><path d="M5 17l4-7h5l3 7M9 10l-1-3h-2M14 10l2-3h2"/></g>
+        </g>
+      </svg>
+      <div class="docs">
+        <div class="doc" style="--c:var(--ambar)"><i></i><b>SOAT</b> vence en 12 días</div>
+        <div class="doc" style="--c:var(--verde)"><i></i><b>Tecnomecánica</b> al día · marzo</div>
+        <div class="doc" style="--c:var(--verde)"><i></i><b>Gasto del año</b> <span class="num">$ 1,8 M</span></div>
+      </div>
+    </div>
+    <a class="mini-cta" href="#empieza">Pruébalo en el navegador →</a>
+  </div>
+</section>
+
+<!-- 7 · Un registro, un lugar -->
+<section class="chapter" id="principios" data-st="5">
+  <div class="wrap">
+    <span class="plate" style="--c:var(--trunk)">Transbordo</span>
+    <h2>Un registro, un solo lugar.</h2>
+    <p class="lead">Registras el cambio de aceite una vez y queda en el historial de la moto y en los gastos del hogar. Nada se copia, nada se descuadra.</p>
+    <div class="once">
+      <div class="card src">
+        <span class="plate" style="--c:var(--verde)">Nuevo registro</span>
+        <div class="amt num">$ 85.000</div>
+        <span class="sub" style="color:var(--ink3)">Cambio de aceite · 19.750 km</span>
+      </div>
+      <svg class="wire" viewBox="0 0 300 200" aria-hidden="true">
+        <path class="wp" d="M0 100 L110 100 Q150 100 170 70 L190 40 L300 40" fill="none" stroke="var(--verde)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+        <path class="wp" d="M0 100 L110 100 Q150 100 170 130 L190 160 L300 160" fill="none" stroke="var(--ambar)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+        <rect x="96" y="89" width="28" height="22" rx="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/>
+      </svg>
+      <div class="dests">
+        <div class="card dest"><svg viewBox="0 0 24 24" fill="none" stroke="var(--verde)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17l4-7h5l3 7M9 10l-1-3H6M14 10l2-3h2"/></svg><div><b>Garaje · Moto</b><span>Historial y próximo aceite a 22.750 km</span></div></div>
+        <div class="card dest"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ambar)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg><div><b>Dinero · Vehículos</b><span>Un gasto, firmado por quien lo pagó</span></div></div>
+      </div>
+    </div>
+    <div class="principles">
+      <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><h3>Cada acción tiene autor</h3><p>Quién lo hizo y cuándo siempre está a la vista, con su color.</p></div>
+      <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Lo tuyo es tuyo</h3><p>Lo personal se protege en la base de datos, no solo en la pantalla.</p></div>
+      <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><h3>Registrar toma segundos</h3><p>Lo rápido, rápido. Revisar a fondo, cuando quieras.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Dónde -->
+<section class="chapter" id="donde" data-st="5" style="padding-top:40px">
+  <div class="wrap">
+    <span class="plate" style="--c:var(--ink)">Dónde usarlo</span>
+    <h2>En el bolsillo y en el escritorio.</h2>
+    <div class="devices">
+      <div class="card device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><h3>Celular Android</h3><p>Recordatorios, alarmas para lo urgente y registro con una mano.</p></div>
+      <div class="card device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><h3>Navegador</h3><p>Sin instalar nada. Entras con tu cuenta y ves lo mismo, en tiempo real.</p></div>
+      <div class="card device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Computador</h3><p>Barra lateral, columnas y atajos: <kbd>1</kbd>–<kbd>5</kbd> para cambiar de sección, <kbd>N</kbd> para crear.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · Empieza -->
+<section class="final" id="empieza" data-st="6">
+  <div class="wrap">
+    <span class="plate" style="--c:var(--magenta)">Última estación</span>
+    <h2>Súbete. Tu casa es la próxima parada.</h2>
+    <p class="lead">Crea el hogar en un minuto e invita a tu pareja con un código.</p>
+    <svg class="route" viewBox="0 0 760 120" aria-label="Tres pasos: crea tu cuenta, crea el hogar, invita con un código; y llegas a tu casa" role="img">
+      <path d="M40 40 L720 40" stroke="var(--magenta)" stroke-opacity=".22" stroke-width="10" stroke-linecap="round"/>
+      <path id="routeFill" d="M40 40 L720 40" stroke="var(--magenta)" stroke-width="10" stroke-linecap="round" pathLength="1"/>
+      <g class="rst" stroke-width="5">
+        <circle cx="40" cy="40" r="13" fill="var(--magenta)" stroke="var(--magenta)"/>
+        <circle cx="260" cy="40" r="13" fill="var(--magenta)" stroke="var(--magenta)"/>
+        <circle cx="480" cy="40" r="13" fill="var(--magenta)" stroke="var(--magenta)"/>
+      </g>
+      <rect class="rst" x="694" y="18" width="52" height="44" rx="22" fill="var(--bg)" stroke="var(--ink)" stroke-width="5"/>
+      <text x="40" y="92" text-anchor="middle">Crea tu cuenta</text>
+      <text x="260" y="92" text-anchor="middle">Crea el hogar</text>
+      <text x="480" y="92" text-anchor="middle">Invita con un código</text>
+      <text class="t" x="720" y="92" text-anchor="middle">Tu casa</text>
+    </svg>
+    <div class="ctas">
+      <a class="btn btn-primary btn-lg" href="#">Usar Nido
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost btn-lg" href="#">Descargar para Android</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Nido · hecho en Colombia, para la casa</span>
+    <nav aria-label="Pie"><a href="#">Privacidad</a><a href="#">Novedades</a><a href="#">Contacto</a></nav>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const cop = (v) => '$ ' + Math.round(v).toLocaleString('es-CO');
+  const kmFmt = (v) => Math.round(v).toLocaleString('es-CO') + ' km';
+
+  // Días del anillo de hábitos (se dibujan siempre; el estado final es "llenos").
+  const days = $('#days');
+  'LMMJVSD'.split('').forEach((d, i) => {
+    const a = (-90 + i * (360 / 7)) * Math.PI / 180;
+    const x = 150 + 110 * Math.cos(a), y = 150 + 110 * Math.sin(a);
+    const lx = 150 + 140 * Math.cos(a), ly = 150 + 140 * Math.sin(a) + 4.5;
+    days.insertAdjacentHTML('beforeend',
+      `<g class="day"><circle cx="${x}" cy="${y}" r="12" fill="var(--surface)" stroke="var(--teal)"/><circle class="f" cx="${x}" cy="${y}" r="12" fill="var(--teal)"/></g>` +
+      `<text x="${lx}" y="${ly}" text-anchor="middle">${d}</text>`);
+  });
+
+  // Encabezado con borde al bajar
+  const top = $('#top');
+  addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+  // Riel: estación activa según la sección visible (funciona también sin GSAP)
+  const railLinks = $$('.rail a');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const i = +e.target.dataset.st;
+      railLinks.forEach((a, j) => { a.classList.toggle('on', j === i); a.classList.toggle('done', j < i); });
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  $$('section[data-st]').forEach((s) => io.observe(s));
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!window.gsap || !window.ScrollTrigger || reduce) return; // El HTML ya está en su estado final.
+
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.defaults({ ease: 'power2.out' });
+
+  // Progreso global: barra (celular) y relleno del riel (escritorio)
+  gsap.to('.progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
+  gsap.to('.rail .fill', { scaleY: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
+
+  // ---------- Hero: logotipo, titular y mapa ----------
+  const wm = $$('.wm');
+  const lens = [148, 74, 153, 14, 165];
+  gsap.set(wm, { strokeDasharray: 1, strokeDashoffset: 1 });
+  gsap.set('.xfer rect', { scale: 0, transformOrigin: '50% 50%' });
+  gsap.set('#h1 .w', { yPercent: 60, opacity: 0 });
+  gsap.set('.hero-in', { y: 14, opacity: 0 });
+  gsap.set('.ml:not(.ml-you)', { strokeDasharray: 1, strokeDashoffset: 1 });
+  gsap.set('.ml-you', { opacity: 0, strokeDashoffset: 0.25 });
+  gsap.set('.mst', { scale: 0, transformOrigin: '50% 50%' });
+  gsap.set('.mplate', { opacity: 0 });
+  gsap.set('.train', { opacity: 0 });
+
+  const hero = gsap.timeline({ delay: 0.15 });
+  wm.forEach((p, i) => hero.to(p, { strokeDashoffset: 0, duration: lens[i] / 260, ease: 'none' }, i ? '>' : 0));
+  hero.to('.xfer rect', { scale: 1, duration: 0.25, stagger: 0.12, ease: 'back.out(2)' }, 0.5)
+      .to('#h1 .w', { yPercent: 0, opacity: 1, duration: 0.5, stagger: 0.05 }, 0.35)
+      .to('.hero-in', { y: 0, opacity: 1, duration: 0.45, stagger: 0.08 }, 0.9)
+      .to('#mOrange, #mTeal', { strokeDashoffset: 0, duration: 1.1, ease: 'power1.inOut' }, 0.4)
+      .to('#mTrunk', { strokeDashoffset: 0, duration: 0.9, ease: 'power1.inOut' }, 1.4)
+      .to('.mst', { scale: 1, duration: 0.3, stagger: 0.08, ease: 'back.out(2)' }, 1.0)
+      .to('.mplate', { opacity: 1, duration: 0.4 }, 1.3)
+      .to('.ml-you', { opacity: 1, strokeDashoffset: 0, duration: 1.2, ease: 'power1.inOut' }, 2.1)
+      .to('.train', { opacity: 1, duration: 0.3 }, 2.2);
+
+  // Trenes en bucle sobre las líneas
+  const runTrain = (sel, paths, dur) => {
+    const el = $(sel), segs = paths.map((id) => $(id));
+    const total = segs.reduce((s, p) => s + p.getTotalLength(), 0);
+    const st = { t: 0 };
+    return gsap.to(st, { t: 1, duration: dur, ease: 'none', repeat: -1, onUpdate() {
+      let d = st.t * total;
+      for (const p of segs) { const L = p.getTotalLength(); if (d <= L) { const pt = p.getPointAtLength(d); const pt2 = p.getPointAtLength(Math.min(L, d + 1)); const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI; el.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(${ang})`); return; } d -= L; }
+    } });
+  };
+  const trains = [runTrain('#trainA', ['#mOrange', '#mTrunk'], 9), runTrain('#trainB', ['#mTeal', '#mTrunk'], 11)];
+  trains[1].progress(0.45);
+  ScrollTrigger.create({ trigger: '#inicio', start: 'top top', end: 'bottom top', onToggle: (s) => trains.forEach((t) => s.isActive ? t.resume() : t.pause()) });
+  gsap.to('.map', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.scroll-hint', { opacity: 0, scrollTrigger: { trigger: '#inicio', start: 'top top', end: '15% top', scrub: true } });
+
+  // ---------- Problema: las etiquetas sueltas se alinean ----------
+  const chips = $$('.problem .chip');
+  const stage = $('.problem .stage');
+  // En pantallas angostas la línea es vertical y las etiquetas se apilan sobre ella.
+  const narrow = () => stage.clientWidth < 700;
+  gsap.set(chips, { rotation: (i) => [-6, 4, -3, 5, -4][i] });
+  const probTl = gsap.timeline({ scrollTrigger: { trigger: '#problema', start: 'top 60%', end: 'center 45%', scrub: 0.8, invalidateOnRefresh: true } });
+  // fromTo (no from): con invalidateOnRefresh, un from() tomaría el estado oculto como destino.
+  probTl.fromTo('.problem .oneline', { scaleX: () => narrow() ? 1 : 0, scaleY: () => narrow() ? 0 : 1 }, { scaleX: 1, scaleY: 1, ease: 'none', duration: 1 }, 0.4);
+  chips.forEach((c, i) => {
+    probTl.to(c, {
+      duration: 1,
+      x: () => (narrow() ? 0 : stage.clientWidth * (0.02 + i * 0.19)) - c.offsetLeft,
+      y: () => (narrow() ? 14 + i * (stage.clientHeight - 60) / 4 : stage.clientHeight / 2 - c.offsetHeight / 2) - c.offsetTop,
+      rotation: 0, ease: 'power2.inOut',
+    }, 0.2 + i * 0.08);
+  });
+  probTl.fromTo('.problem .after', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 }, 1.1);
+
+  // ---------- Hoy: sección fijada con scrub ----------
+  const hs = $$('.hs .f');
+  const steps = $$('.step');
+  const counts = [$('#hoyCount'), $('#hoyCount2')];
+  const setHoy = (p) => {
+    const n = hs.filter((f) => gsap.getProperty(f, 'scale') > 0.5).length;
+    counts.forEach((c) => (c.textContent = n));
+    const k = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+    steps.forEach((s, i) => s.classList.toggle('on', i === k));
+  };
+  const buildHoy = (pinned) => {
+    gsap.set('.hp', { strokeDasharray: 1, strokeDashoffset: 1 });
+    gsap.set(hs, { scale: 0, transformOrigin: '50% 50%' });
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: pinned
+        ? { trigger: '#hoy', start: 'top top', end: '+=200%', scrub: 0.8, pin: true, onUpdate: (s) => setHoy(s.progress) }
+        : { trigger: '#hoy', start: 'top 70%', end: 'bottom 40%', scrub: 0.8, onUpdate: (s) => setHoy(s.progress) },
+    });
+    tl.to('#hpO', { strokeDashoffset: 0, duration: 3 }, 0)
+      .to('#hpT', { strokeDashoffset: 0, duration: 3 }, 0.3)
+      .to(hs[0], { scale: 1, duration: 0.2, ease: 'back.out(2)' }, 0.5)
+      .to(hs[1], { scale: 1, duration: 0.2, ease: 'back.out(2)' }, 1.2)
+      .to(hs[2], { scale: 1, duration: 0.2, ease: 'back.out(2)' }, 1.7)
+      .to(hs[3], { scale: 1, duration: 0.2, ease: 'back.out(2)' }, 2.6)
+      .to('#hpK', { strokeDashoffset: 0, duration: 2.6 }, 3.2)
+      .to(hs[4], { scale: 1, duration: 0.2, ease: 'back.out(2)' }, 3.7)
+      .to(hs[5], { scale: 1, duration: 0.2, ease: 'back.out(2)' }, 4.6)
+      .to(hs[6], { scale: 1, duration: 0.2, ease: 'back.out(2)' }, 5.6)
+      .to({}, { duration: 0.6 });
+    setHoy(0);
+    return tl;
+  };
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 900px)', () => { buildHoy(true); });
+  mm.add('(max-width: 899px)', () => { buildHoy(false); });
+
+  // ---------- Tareas: sincronización entre los dos celulares ----------
+  const ringA = $('#ringA'), ringB = $('#ringB');
+  const sync = gsap.timeline({ repeat: -1, repeatDelay: 1.6, paused: true,
+    onRepeat() { gsap.set([ringA, ringB], { '--f': 0 }); } });
+  gsap.set([ringA, ringB], { '--f': 0 });
+  gsap.set('#toastB', { y: 20, opacity: 0 });
+  gsap.set('#sigB', { opacity: 0 });
+  gsap.set('#pulse', { opacity: 0 });
+  sync.set([ringA, ringB], { '--f': 0 })
+      .set('#toastB', { y: 20, opacity: 0 }).set('#sigB', { opacity: 0 }).set('#pulse', { attr: { cx: 4 }, opacity: 0 })
+      .fromTo('#tapA', { scale: 0.3, opacity: 0.35 }, { scale: 1.6, opacity: 0, duration: 0.5 }, 0.4)
+      .to(ringA, { '--f': 1, duration: 0.2, ease: 'back.out(2)' }, 0.45)
+      .to('#pulse', { opacity: 1, duration: 0.1 }, 0.7)
+      .to('#pulse', { attr: { cx: 116 }, duration: 0.7, ease: 'power1.inOut' }, 0.7)
+      .to('#pulse', { opacity: 0, duration: 0.15 }, 1.35)
+      .to(ringB, { '--f': 1, duration: 0.2, ease: 'back.out(2)' }, 1.4)
+      .to('#sigB', { opacity: 1, duration: 0.3 }, 1.45)
+      .to('#toastB', { y: 0, opacity: 1, duration: 0.35 }, 1.5)
+      .to('#toastB', { y: 20, opacity: 0, duration: 0.25 }, 3.6);
+  ScrollTrigger.create({ trigger: '#tareas', start: 'top 70%', end: 'bottom 20%', onToggle: (s) => s.isActive ? sync.play() : sync.pause() });
+
+  // ---------- Hábitos: el anillo se llena con el scroll ----------
+  const dayFills = $$('#days .f');
+  gsap.set('#arc', { strokeDasharray: 1, strokeDashoffset: 1 });
+  gsap.set(dayFills, { scale: 0, transformOrigin: '50% 50%' });
+  const streak = { v: 5 };
+  const habTl = gsap.timeline({ defaults: { ease: 'none' },
+    scrollTrigger: { trigger: '#habitos', start: 'top 65%', end: 'center 40%', scrub: 0.8 } });
+  habTl.to('#arc', { strokeDashoffset: 0, duration: 7 }, 0)
+       .to(streak, { v: 12, duration: 7, onUpdate: () => ($('#streak').textContent = Math.round(streak.v)) }, 0);
+  dayFills.forEach((f, i) => habTl.to(f, { scale: 1, duration: 0.25, ease: 'back.out(2)' }, i + 0.05));
+
+  // ---------- Dinero: bento escalonado (receta de la skill) ----------
+  gsap.from('.bento .card', { opacity: 0, scale: 0.94, y: 16, duration: 0.45, ease: 'back.out(1.4)',
+    stagger: { each: 0.07, from: 'start' }, scrollTrigger: { trigger: '.bento', start: 'top 80%' } });
+  const bal = { v: 0 };
+  gsap.to(bal, { v: 1240000, duration: 1.2, ease: 'power2.out', onUpdate: () => ($('#bal').textContent = cop(bal.v)),
+    scrollTrigger: { trigger: '.b-bal', start: 'top 80%' } });
+  $('#bal').textContent = cop(0);
+  gsap.from('.mov', { opacity: 0, x: -10, duration: 0.35, stagger: 0.06, scrollTrigger: { trigger: '.b-mov', start: 'top 75%' } });
+  gsap.from('.pst > *', { scale: 0, transformOrigin: '50% 50%', duration: 0.3, stagger: 0.1, ease: 'back.out(2)', scrollTrigger: { trigger: '.b-pay', start: 'top 80%' } });
+  gsap.from('#debt', { scaleX: 0, duration: 1, ease: 'power2.out', scrollTrigger: { trigger: '.b-debt', start: 'top 85%' } });
+  gsap.from('.irow', { opacity: 0, x: -16, duration: 0.4, stagger: 0.15, delay: 0.3, scrollTrigger: { trigger: '.b-imp', start: 'top 80%' } });
+
+  // ---------- Garaje: la moto avanza por la línea de kilometraje ----------
+  const kmToX = (km) => 40 + (km - 16000) / 4500 * 720;
+  const km = { v: 17200 };
+  const drawKm = () => {
+    const x = kmToX(km.v);
+    $('#moto').setAttribute('transform', `translate(${x} 50)`);
+    gsap.set('#kmFill', { strokeDashoffset: 1 - (x - 40) / 720 });
+    $('#kmNow').textContent = kmFmt(km.v);
+    const left = Math.max(0, Math.round(20000 - km.v));
+    $('#kmLeft').textContent = `Faltan ${left.toLocaleString('es-CO')} km para el aceite`;
+  };
+  gsap.set('#kmFill', { strokeDasharray: 1 });
+  drawKm();
+  gsap.to(km, { v: 19750, ease: 'none', onUpdate: drawKm,
+    scrollTrigger: { trigger: '.km', start: 'top 75%', end: 'bottom 35%', scrub: 0.8 } });
+  gsap.from('.doc', { opacity: 0, y: 10, duration: 0.35, stagger: 0.08, scrollTrigger: { trigger: '.docs', start: 'top 90%' } });
+
+  // ---------- Un registro: la tarjeta se divide en dos destinos ----------
+  gsap.set('.wp', { strokeDasharray: 1, strokeDashoffset: 1 });
+  gsap.timeline({ scrollTrigger: { trigger: '.once', start: 'top 70%' } })
+    .from('.once .src', { opacity: 0, scale: 0.94, duration: 0.4, ease: 'back.out(1.4)' })
+    .to('.wp', { strokeDashoffset: 0, duration: 0.7, ease: 'power1.inOut' }, '+=0.1')
+    .from('.once .dest', { opacity: 0, x: -12, duration: 0.35, stagger: 0.12 }, '-=0.25');
+  gsap.from('.principles .card', { opacity: 0, y: 16, duration: 0.4, stagger: 0.07,
+    scrollTrigger: { trigger: '.principles', start: 'top 85%' } });
+  gsap.from('.device', { opacity: 0, y: 16, duration: 0.4, stagger: 0.07,
+    scrollTrigger: { trigger: '.devices', start: 'top 85%' } });
+
+  // ---------- Final: la ruta llega a "Tu casa" ----------
+  gsap.set('#routeFill', { strokeDasharray: 1, strokeDashoffset: 1 });
+  gsap.set('.rst', { scale: 0, transformOrigin: '50% 50%' });
+  gsap.timeline({ scrollTrigger: { trigger: '.route', start: 'top 80%' } })
+    .to('#routeFill', { strokeDashoffset: 0, duration: 1.4, ease: 'power1.inOut' })
+    .to('.rst', { scale: 1, duration: 0.3, stagger: 0.32, ease: 'back.out(2)' }, 0.05);
+
+  // Recalcular posiciones cuando cargan las fuentes
+  document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>

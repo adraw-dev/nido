@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-25T05:09:07.271Z",
+        "reason": "Claude: index.html only holds small SVG label sizes; real type scale lives in src/styles.css (h1 clamp 2.5-4.6rem, h2 2-3.4rem, body 17px), verified visually"
+      }
+    ]
+  }
+}

@@ -50,7 +50,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "build:web": "expo export -p web --output-dir dist-web",
-    "deploy:web": "expo export -p web --output-dir dist-web && npx eas-cli@latest deploy --prod --export-dir dist-web"
+    "deploy:web": "expo export -p web --output-dir dist-web && npx eas-cli@latest deploy --prod --export-dir dist-web",
+    "landing": "npm --prefix landing run dev",
+    "build:landing": "npm --prefix landing run build"
   },
   "private": true
 }

@@ -190,7 +190,9 @@ Lo que contiene la fase 0:
 3. Variables de entorno en EAS (el `.env` no se sube): `npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value <url> --visibility plaintext` y lo mismo para `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
 4. `npx eas-cli@latest build -p android --profile preview` → enlace para descargar e instalar la APK en ambos celulares.
 
-**Siguiente:** (1) publicar la web con `npm run deploy:web`; (2) compilar la APK 1.4.0. Queda fuera del plan actual: QR (fase 6) y push de la pareja (tokens + webhook de `task_completions` → Edge Function → Expo Push).
+**Landing pública (25 nov 2026):** sitio estático aparte en `landing/` (Vite + GSAP, scroll como viaje en metro, página de privacidad). Detalles, comandos y variables en [docs/LANDING.md](LANDING.md). Para publicarla faltan las URL reales en `landing/.env` (web, APK, sitio, contacto) y confirmar que "Nido es gratis".
+
+**Siguiente:** (1) publicar la web con `npm run deploy:web`; (2) compilar la APK 1.4.0; (3) publicar la landing con esas URL. Queda fuera del plan actual: QR (fase 6) y push de la pareja (tokens + webhook de `task_completions` → Edge Function → Expo Push).
 
 > Si Metro dice `Unable to resolve` con un archivo que sí existe (pasa en Windows al crear varios archivos seguidos), reinicia con `npx expo start -c`.
 

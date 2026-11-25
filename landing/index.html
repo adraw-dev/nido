@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="es" class="preload">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nido · La casa de los dos, en una sola línea</title>
+<meta name="description" content="Tareas, hábitos, plata y vehículos del hogar en un solo lugar. Cada uno tiene su línea; lo que comparten va al tronco. Para Android, el navegador y el computador.">
+<meta name="theme-color" content="#F6F7F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="__NIDO_SITE_URL__/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:site_name" content="Nido">
+<meta property="og:title" content="Nido · La casa de los dos, en una sola línea">
+<meta property="og:description" content="Tareas, hábitos, plata y vehículos del hogar en un solo lugar.">
+<meta property="og:url" content="__NIDO_SITE_URL__/">
+<meta property="og:image" content="__NIDO_SITE_URL__/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logotipo de Nido y un mapa de metro con dos líneas que se unen en un tronco azul.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // La intro del hero arranca oculta solo si hay animaciones; si el JS no llega, se muestra igual.
+  (function () {
+    var html = document.documentElement;
+    if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) { html.classList.remove('preload'); return; }
+    setTimeout(function () { html.classList.remove('preload'); }, 2500);
+  })();
+</script>
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="top" id="top">
+  <a class="brand" href="#inicio" aria-label="Nido, inicio">
+    <svg viewBox="0 0 60 68" aria-hidden="true"><path d="M8 58 L8 21.56 Q8 10 14.41 19.62 L33.59 48.38 Q40 58 40 46.44 L40 15 Q40 10 45 10 L55 10" fill="none" stroke="#D9480F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="58" r="6.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/></svg>
+    Nido
+  </a>
+  <nav aria-label="Secciones">
+    <a href="#hoy">Cómo funciona</a>
+    <a href="#dinero">Dinero</a>
+    <a href="#garaje">Garaje</a>
+    <a href="#preguntas">Preguntas</a>
+  </nav>
+  <a class="btn btn-primary btn-sm" href="__NIDO_APP_URL__">Usar Nido</a>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+
+<nav class="rail" aria-label="Recorrido de la página">
+  <div class="fill" aria-hidden="true"></div>
+  <ol>
+    <li><a href="#inicio" style="--c:var(--trunk)"><i></i><span>Inicio</span></a></li>
+    <li><a href="#hoy" style="--c:var(--trunk)"><i></i><span>Hoy</span></a></li>
+    <li><a href="#tareas" style="--c:var(--naranja)"><i></i><span>Tareas</span></a></li>
+    <li><a href="#habitos" style="--c:var(--teal)"><i></i><span>Hábitos</span></a></li>
+    <li><a href="#dinero" style="--c:var(--ambar)"><i></i><span>Dinero</span></a></li>
+    <li><a href="#garaje" style="--c:var(--verde)"><i></i><span>Garaje</span></a></li>
+    <li><a href="#empieza" style="--c:var(--magenta)"><i></i><span>Tu casa</span></a></li>
+  </ol>
+</nav>
+
+<main id="contenido">
+
+<!-- 0 · Inicio -->
+<section class="hero" id="inicio" data-st="0">
+  <div class="wrap split">
+    <div>
+      <svg class="wordmark" data-intro viewBox="-6 -2 222 72" role="img" aria-label="Nido">
+        <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+          <path class="wm" d="M8 58 L8 21.56 Q8 10 14.41 19.62 L33.59 48.38 Q40 58 40 46.44 L40 15 Q40 10 45 10 L55 10" stroke="#D9480F" pathLength="1"/>
+          <path class="wm" d="M55 10 L65 10 Q70 10 70 15 L70 53 Q70 58 75 58 L85 58" stroke="#3B5BDB" pathLength="1"/>
+          <path class="wm" d="M85 58 L95 58 Q100 58 100 53 L100 17 Q100 10 107 10 L113.1 10 Q116 10 118.05 12.05 L129.95 23.95 Q132 26 132 28.9 L132 39.1 Q132 42 129.95 44.05 L118.05 55.95 Q116 58 113.1 58 L98 58" stroke="#0A7F6F" pathLength="1"/>
+          <path class="wm" d="M132 34 L146 34" stroke="#0A7F6F" pathLength="1"/>
+          <path class="wm" d="M146 34 L160 34 A24 24 0 1 1 208 34 A24 24 0 1 1 160 34" stroke="#C2255C" pathLength="1"/>
+        </g>
+        <circle cx="8" cy="58" r="6.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/>
+        <g class="xfer" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.2">
+          <rect x="51.25" y="1.5" width="7.5" height="17" rx="3.75"/>
+          <rect x="81.25" y="49.5" width="7.5" height="17" rx="3.75"/>
+          <rect x="142.25" y="25.5" width="7.5" height="17" rx="3.75"/>
+        </g>
+      </svg>
+      <h1 id="h1" data-intro><span class="w">La</span> <span class="w">casa</span> <span class="w">de</span> <span class="w">los</span> <span class="w">dos,</span> <span class="w">en</span> <span class="w">una</span> <span class="w">sola</span> <span class="w">línea.</span></h1>
+      <p class="lead hero-in" data-intro>Tareas, hábitos, plata y vehículos del hogar en un solo lugar. Cada uno tiene su línea; lo que comparten va al tronco.</p>
+      <div class="ctas hero-in" data-intro>
+        <a class="btn btn-primary" href="__NIDO_APP_URL__">Usar Nido en el navegador
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="__NIDO_APK_URL__">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar para Android</a>
+      </div>
+      <p class="hero-note hero-in" data-intro>Para el celular, el navegador y el computador</p>
+    </div>
+    <svg class="map" data-intro viewBox="0 0 520 470" aria-hidden="true">
+      <g fill="none" stroke="var(--rule)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-20 100 L140 100 Q185 100 210 135 L250 195"/>
+        <path d="M540 70 L390 70 Q345 70 320 105 L280 195"/>
+        <path d="M265 205 L265 470"/>
+        <path d="M-20 420 L120 420 Q165 420 195 390 L240 345 L255 345"/>
+      </g>
+      <g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+        <path class="ml" id="mOrange" d="M-20 100 L140 100 Q185 100 210 135 L250 195" stroke="var(--naranja)" pathLength="1"/>
+        <path class="ml" id="mTeal" d="M540 70 L390 70 Q345 70 320 105 L280 195" stroke="var(--teal)" pathLength="1"/>
+        <path class="ml" id="mTrunk" d="M265 205 L265 470" stroke="var(--trunk)" pathLength="1"/>
+        <path class="ml-you" d="M-20 420 L120 420 Q165 420 195 390 L240 345 L255 345" stroke="var(--magenta)" stroke-dasharray="0.02 0.03" pathLength="1"/>
+      </g>
+      <g class="mst" stroke-width="5">
+        <circle cx="50" cy="100" r="11" fill="var(--naranja)" stroke="var(--naranja)"/>
+        <circle cx="120" cy="100" r="11" fill="var(--bg)" stroke="var(--naranja)"/>
+        <circle cx="470" cy="70" r="11" fill="var(--teal)" stroke="var(--teal)"/>
+        <circle cx="400" cy="70" r="11" fill="var(--teal)" stroke="var(--teal)"/>
+        <circle cx="265" cy="275" r="11" fill="var(--trunk)" stroke="var(--trunk)"/>
+        <circle cx="265" cy="345" r="11" fill="var(--bg)" stroke="var(--trunk)"/>
+        <circle cx="265" cy="415" r="11" fill="var(--bg)" stroke="var(--trunk)"/>
+        <rect x="244" y="186" width="42" height="22" rx="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>
+      </g>
+      <g class="mplate">
+        <rect x="20" y="58" width="66" height="22" rx="4" fill="var(--naranja)"/><text x="53" y="73.5" text-anchor="middle" fill="#fff">LAURA</text>
+        <rect x="420" y="28" width="74" height="22" rx="4" fill="var(--teal)"/><text x="457" y="43.5" text-anchor="middle" fill="#fff">DANIEL</text>
+        <rect x="288" y="264" width="78" height="22" rx="4" fill="var(--trunk)"/><text x="327" y="279.5" text-anchor="middle" fill="#fff">LOS DOS</text>
+        <text x="20" y="400" font-size="14" font-weight="800" letter-spacing="0" fill="var(--magenta)">+ tu línea</text>
+      </g>
+      <g class="train" id="trainA" opacity="0"><rect x="-13" y="-6" width="26" height="12" rx="6" fill="var(--ink)"/></g>
+      <g class="train" id="trainB" opacity="0"><rect x="-13" y="-6" width="26" height="12" rx="6" fill="var(--ink)"/></g>
+    </svg>
+  </div>
+  <div class="scroll-hint" aria-hidden="true">Baja<i></i></div>
+</section>
+
+<!-- 1 · Problema -->
+<section class="problem chapter" id="problema">
+  <div class="wrap">
+    <span class="plate" style="--c:var(--ink)">El problema</span>
+    <h2>Hoy la casa vive en cinco lugares.</h2>
+    <p class="lead">Quién sacó la basura, cuánto se fue en mercado, cuándo vence el SOAT. Todo está en algún lado, y nunca en el mismo.</p>
+    <div class="stage">
+      <div class="oneline" aria-hidden="true"></div>
+      <ul class="sr-only"><li>El chat de la casa</li><li>Una nota del celular</li><li>El Excel de gastos</li><li>La libreta del carro</li><li>La memoria de alguien</li></ul>
+      <div class="chip" aria-hidden="true" style="--x:2%;--y:6%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>El chat de la casa</div>
+      <div class="chip" aria-hidden="true" style="--x:30%;--y:72%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Una nota del celular</div>
+      <div class="chip" aria-hidden="true" style="--x:44%;--y:0%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>El Excel de gastos</div>
+      <div class="chip" aria-hidden="true" style="--x:66%;--y:66%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>La libreta del carro</div>
+      <div class="chip" aria-hidden="true" style="--x:76%;--y:10%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>La memoria de alguien</div>
+    </div>
+    <p class="after">Nido lo pone todo en una sola línea.</p>
+  </div>
+</section>
+
+<!-- 2 · Hoy -->
+<section class="hoy" id="hoy" data-st="1">
+  <div class="wrap split">
+    <div>
+      <span class="plate" style="--c:var(--trunk)">Estación 1 · Hoy</span>
+      <h2>El día de la casa, de un vistazo.</h2>
+      <p class="counter num"><span class="hoy-count">7</span> de 7 <small>hechas hoy</small></p>
+      <div class="steps">
+        <div class="step"><i></i><div><b>Cada uno tiene su línea</b><span>Tu color firma lo que haces. Sin preguntar quién lo hizo.</span></div></div>
+        <div class="step"><i></i><div><b>Lo compartido va al tronco</b><span>Las tareas de los dos se juntan en la línea azul.</span></div></div>
+        <div class="step"><i></i><div><b>Tocas una estación y se llena</b><span>Anillo es pendiente; llena es hecha; con marca roja, atrasada.</span></div></div>
+      </div>
+      <a class="mini-cta" href="__NIDO_APP_URL__">Pruébalo en el navegador →</a>
+    </div>
+    <div class="phone" role="img" aria-label="Pantalla Hoy de Nido: las líneas de Laura y Daniel se unen en el tronco compartido; 7 de 7 tareas hechas.">
+      <div class="status" aria-hidden="true"><span>9:41</span><span>Laura</span></div>
+      <div class="appbar" aria-hidden="true"><div><small>lunes 24 de noviembre</small><b><span class="num hoy-count">7</span> de 7 hechas</b></div><span class="avatar">L</span></div>
+      <div class="screen" aria-hidden="true">
+        <svg class="diagram" viewBox="0 0 300 380">
+          <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".22">
+            <path d="M55 40 L55 205 Q55 230 90 250" stroke="var(--naranja)"/>
+            <path d="M115 40 L115 205 Q115 230 90 250" stroke="var(--teal)"/>
+            <path d="M90 250 L90 362" stroke="var(--trunk)"/>
+          </g>
+          <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+            <path class="hp" id="hpO" d="M55 40 L55 205 Q55 230 90 250" stroke="var(--naranja)" pathLength="1"/>
+            <path class="hp" id="hpT" d="M115 40 L115 205 Q115 230 90 250" stroke="var(--teal)" pathLength="1"/>
+            <path class="hp" id="hpK" d="M90 250 L90 362" stroke="var(--trunk)" pathLength="1"/>
+          </g>
+          <rect x="30" y="16" width="50" height="18" rx="3" fill="var(--naranja)"/><text class="lab" x="55" y="28.5" text-anchor="middle">LAURA</text>
+          <rect x="88" y="16" width="56" height="18" rx="3" fill="var(--teal)"/><text class="lab" x="116" y="28.5" text-anchor="middle">DANIEL</text>
+          <g stroke-width="4.5">
+            <g><circle cx="55" cy="70" r="9" fill="var(--surface)" stroke="var(--naranja)"/><circle class="hs" cx="55" cy="70" r="9" fill="var(--naranja)"/></g>
+            <g><circle cx="115" cy="105" r="9" fill="var(--surface)" stroke="var(--teal)"/><circle class="hs" cx="115" cy="105" r="9" fill="var(--teal)"/></g>
+            <g><circle cx="55" cy="140" r="9" fill="var(--surface)" stroke="var(--naranja)"/><circle class="hs" cx="55" cy="140" r="9" fill="var(--naranja)"/></g>
+            <g><circle cx="115" cy="180" r="9" fill="var(--surface)" stroke="var(--teal)"/><circle class="hs" cx="115" cy="180" r="9" fill="var(--teal)"/></g>
+            <g><circle cx="90" cy="275" r="9" fill="var(--surface)" stroke="var(--trunk)"/><circle class="hs" cx="90" cy="275" r="9" fill="var(--trunk)"/></g>
+            <g><circle cx="90" cy="315" r="9" fill="var(--surface)" stroke="var(--trunk)"/><circle class="hs" cx="90" cy="315" r="9" fill="var(--trunk)"/></g>
+            <g><circle cx="90" cy="352" r="9" fill="var(--surface)" stroke="var(--trunk)"/><circle class="hs" cx="90" cy="352" r="9" fill="var(--trunk)"/></g>
+          </g>
+          <text x="140" y="74">Sacar la basura</text><text class="sig" x="140" y="87">Laura · 7:10</text>
+          <text x="140" y="109">Pagar el internet</text><text class="sig" x="140" y="122">Daniel · 8:02</text>
+          <text x="140" y="144">Regar las plantas</text><text class="sig" x="140" y="157">Laura · 12:30</text>
+          <text x="140" y="184">Hacer mercado</text><text class="sig" x="140" y="197">Daniel · 17:45</text>
+          <rect x="104" y="232" width="54" height="16" rx="3" fill="var(--trunk)"/><text class="lab" x="131" y="243.5" text-anchor="middle">LOS DOS</text>
+          <text x="110" y="279">Lavar la ropa</text>
+          <text x="110" y="319">Limpiar la cocina</text>
+          <text x="110" y="356">Revisar el mes</text>
+        </svg>
+        <div class="mini"><div>Hábitos<b>3 de 4</b></div><div>El mes<b class="num">$ 2,1 M</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Tareas -->
+<section class="chapter" id="tareas" data-st="2">
+  <div class="wrap split rev">
+    <div>
+      <span class="plate" style="--c:var(--naranja)">Estación 2 · Tareas</span>
+      <h2>Lo que hace uno, el otro lo ve en segundos.</h2>
+      <p class="lead">Las tareas se sincronizan en tiempo real entre los dos celulares, firmadas con el color de quien las cumplió.</p>
+      <div class="feats" style="--c:var(--naranja)">
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><div><b>Recurrentes</b><span>Diarias, ciertos días de la semana o cada mes.</span></div></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><div><b>Alarma si es urgente</b><span>Prioridad alta suena a pantalla completa, como un despertador.</span></div></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>Recordatorios</b><span>A la hora, o 10, 30 o 60 minutos antes.</span></div></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 6 4.8"/></svg><div><b>Mías o de los dos</b><span>Filtra lo tuyo, lo compartido o todo.</span></div></div>
+      </div>
+    </div>
+    <div class="duo" role="img" aria-label="Dos celulares: Laura completa «Lavar los platos» y aparece hecha en el celular de Daniel, firmada por Laura.">
+      <div class="phone" aria-hidden="true">
+        <div class="status"><span>9:41</span><span>Laura</span></div>
+        <div class="screen">
+          <div class="trow"><span class="ring" style="--c:var(--naranja);--f:1"></span><div>Sacar la basura<small>Hecha · 7:10</small></div></div>
+          <div class="trow"><span class="tap" id="tapA"></span><span class="ring" id="ringA" style="--c:var(--naranja);--f:1"></span><div>Lavar los platos<small>Compartida · hoy</small></div></div>
+          <div class="trow"><span class="ring" style="--c:var(--trunk)"></span><div>Lavar la ropa<small>Compartida · hoy</small></div></div>
+          <div class="trow"><span class="ring" style="--c:var(--naranja)"></span><div>Llamar al plomero<small>Mañana</small></div></div>
+        </div>
+      </div>
+      <svg class="link" viewBox="0 0 120 60" aria-hidden="true">
+        <path d="M4 30 L116 30" stroke="var(--rule)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>
+        <circle id="pulse" cx="4" cy="30" r="7" fill="var(--naranja)" opacity="0"/>
+      </svg>
+      <div class="phone" aria-hidden="true">
+        <div class="status"><span>9:41</span><span>Daniel</span></div>
+        <div class="screen">
+          <div class="trow"><span class="ring" style="--c:var(--naranja);--f:1"></span><div>Sacar la basura<small>Laura · 7:10</small></div></div>
+          <div class="trow"><span class="ring" id="ringB" style="--c:var(--naranja);--f:1"></span><div>Lavar los platos<small id="sigB">Laura · ahora</small></div></div>
+          <div class="trow"><span class="ring" style="--c:var(--trunk)"></span><div>Lavar la ropa<small>Compartida · hoy</small></div></div>
+          <div class="trow"><span class="ring" style="--c:var(--teal)"></span><div>Cambiar el filtro<small>Viernes</small></div></div>
+          <div class="toast" id="toastB"><i></i>Laura completó «Lavar los platos»</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Hábitos -->
+<section class="chapter" id="habitos" data-st="3">
+  <div class="wrap split">
+    <div>
+      <span class="plate" style="--c:var(--teal)">Estación 3 · Hábitos</span>
+      <h2>Tu semana es una línea circular.</h2>
+      <p class="lead">Cada día es una estación. Un toque suma; el anillo se llena con tu progreso y Nido lleva la racha, el récord y el porcentaje por ti.</p>
+      <div class="feats" style="--c:var(--teal)">
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><div><b>Racha y récord</b><span>Calculados de tus registros, nunca a mano.</span></div></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Tuyos o compartidos</b><span>Tu pareja ve solo los que decides mostrar.</span></div></div>
+      </div>
+    </div>
+    <div class="ringwrap" role="img" aria-label="Anillo de la semana con los siete días cumplidos y una racha de 12 días.">
+      <svg viewBox="0 0 300 300" aria-hidden="true">
+        <circle cx="150" cy="150" r="110" fill="none" stroke="var(--teal)" stroke-opacity=".2" stroke-width="12"/>
+        <circle id="arc" cx="150" cy="150" r="110" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" pathLength="1" transform="rotate(-90 150 150)"/>
+        <g id="days" stroke-width="5"></g>
+      </svg>
+      <div class="center" aria-hidden="true"><b class="num" id="streak">12</b><span>días de racha · récord 21</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Dinero -->
+<section class="chapter" id="dinero" data-st="4">
+  <div class="wrap">
+    <span class="plate dark-text" style="--c:var(--ambar)">Estación 4 · Dinero</span>
+    <h2>Cuánto entra, cuánto se va y quién lo registró.</h2>
+    <p class="lead">Registra un gasto en segundos con el teclado abierto. Del hogar o solo tuyo: lo personal no lo ve nadie más, ni siquiera tu pareja.</p>
+    <div class="bento">
+      <div class="card b-bal">
+        <h3>Libre este mes</h3><span class="sub">Ingresos − gastos − ahorro</span>
+        <p class="big num" id="bal">$ 1.240.000</p>
+        <div class="bars" aria-hidden="true"><div style="flex:52;background:var(--naranja)"></div><div style="flex:30;background:var(--teal)"></div><div style="flex:18;background:var(--trunk)"></div></div>
+        <div class="legend"><span><i style="background:var(--naranja)"></i>Mercado</span><span><i style="background:var(--teal)"></i>Servicios</span><span><i style="background:var(--trunk)"></i>Vehículos</span></div>
+      </div>
+      <div class="card b-mov">
+        <h3>Movimientos</h3><span class="sub">Cada uno firmado con su color</span>
+        <ul class="movs">
+          <li class="mov"><span class="dot" style="background:var(--naranja)"></span><div><b>Mercado D1</b><small>Laura · hoy</small></div><span class="amt num">−$ 86.400</span></li>
+          <li class="mov"><span class="dot" style="background:var(--teal)"></span><div><b>Gasolina</b><small>Daniel · hoy</small></div><span class="amt num">−$ 60.000</span></li>
+          <li class="mov"><span class="dot" style="background:var(--naranja)"></span><div><b>Salario</b><small>Laura · ayer</small></div><span class="amt in num">+$ 3.200.000</span></li>
+          <li class="mov"><span class="dot" style="background:var(--teal)"></span><div><b>Ahorro viaje</b><small>Daniel · ayer</small></div><span class="amt num">$ 200.000</span></li>
+          <li class="mov"><span class="dot" style="background:var(--naranja)"></span><div><b>Farmacia</b><small>Laura · sáb</small></div><span class="amt num">−$ 32.900</span></li>
+        </ul>
+      </div>
+      <div class="card b-pay">
+        <h3>Pagos del mes</h3><span class="sub">Lleno: pagado · anillo: pendiente · rojo: vencido</span>
+        <div class="payline">
+          <svg viewBox="0 0 400 70" role="img" aria-label="Arriendo, luz e internet pagados; agua pendiente; celular vencido.">
+            <path d="M20 22 L380 22" stroke="var(--ambar)" stroke-width="6" stroke-linecap="round"/>
+            <g class="pst" stroke-width="4.5">
+              <circle cx="20" cy="22" r="10" fill="var(--ambar)" stroke="var(--ambar)"/>
+              <circle cx="110" cy="22" r="10" fill="var(--ambar)" stroke="var(--ambar)"/>
+              <circle cx="200" cy="22" r="10" fill="var(--ambar)" stroke="var(--ambar)"/>
+              <circle cx="290" cy="22" r="10" fill="var(--surface)" stroke="var(--ambar)"/>
+              <g><circle cx="380" cy="22" r="10" fill="var(--surface)" stroke="var(--ambar)"/><path d="M374 22h12" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/></g>
+            </g>
+            <text x="20" y="56" text-anchor="middle">Arriendo</text><text x="110" y="56" text-anchor="middle">Luz</text><text x="200" y="56" text-anchor="middle">Internet</text><text x="290" y="56" text-anchor="middle">Agua</text><text x="380" y="56" text-anchor="middle">Celular</text>
+          </svg>
+        </div>
+      </div>
+      <div class="card b-debt">
+        <h3>Deuda de la moto</h3><span class="sub">Cuota el 15 · faltan 7</span>
+        <div class="debtbar" aria-hidden="true"><div id="debt"></div></div>
+        <span class="sub num">$ 3,1 M de $ 5 M pagados</span>
+      </div>
+      <div class="card b-imp">
+        <h3>Importa la captura del banco</h3><span class="sub">Nido lee la imagen y la convierte en movimientos. Tú revisas y guardas.</span>
+        <div class="imp">
+          <div class="shot" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="irows">
+            <div class="irow"><div>Éxito Laureles<em>Mercado · 15 nov</em></div><b class="num">−$ 142.300</b></div>
+            <div class="irow"><div>Terpel EDS<em>Vehículos · 15 nov</em></div><b class="num">−$ 50.000</b></div>
+            <div class="irow"><div>Nómina<em>Salario · 14 nov</em></div><b class="num amt in">+$ 2.850.000</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a class="mini-cta" href="__NIDO_APP_URL__">Pruébalo en el navegador →</a>
+  </div>
+</section>
+
+<!-- 6 · Garaje -->
+<section class="chapter" id="garaje" data-st="5">
+  <div class="wrap">
+    <span class="plate" style="--c:var(--verde)">Estación 5 · Garaje</span>
+    <h2>«¿Cuándo toca el aceite?» ya tiene respuesta.</h2>
+    <p class="lead">Motos y carros con su historial, sus gastos y una línea de kilometraje que avisa antes de cada mantenimiento.</p>
+    <div class="card km">
+      <p class="km-read"><b class="num" id="kmNow">19.750 km</b><span id="kmLeft">Faltan 250 km para el aceite</span></p>
+      <svg viewBox="0 0 800 130" role="img" aria-label="Línea de kilometraje: aceite a los 16.000 km, frenos a los 18.000; la moto va en 19.750 y el próximo aceite es a los 20.000.">
+        <path d="M40 50 L760 50" stroke="var(--verde)" stroke-opacity=".22" stroke-width="10" stroke-linecap="round"/>
+        <path id="kmFill" d="M40 50 L760 50" stroke="var(--verde)" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0.1667"/>
+        <g stroke-width="5">
+          <circle cx="40" cy="50" r="12" fill="var(--verde)" stroke="var(--verde)"/>
+          <circle cx="360" cy="50" r="12" fill="var(--verde)" stroke="var(--verde)"/>
+          <circle cx="680" cy="50" r="14" fill="var(--surface)" stroke="var(--verde)"/>
+        </g>
+        <text x="40" y="92" text-anchor="middle">Aceite</text><text class="k" x="40" y="110" text-anchor="middle">16.000</text>
+        <text x="360" y="92" text-anchor="middle">Frenos</text><text class="k" x="360" y="110" text-anchor="middle">18.000</text>
+        <text class="next" x="680" y="92" text-anchor="middle">Próximo aceite</text><text class="k" x="680" y="110" text-anchor="middle">20.000</text>
+        <g id="moto" transform="translate(640 50)">
+          <circle r="20" fill="var(--ink)"/>
+          <g fill="none" stroke="var(--bg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(-10 -10) scale(.84)"><circle cx="5" cy="17" r="3.2"/><circle cx="19" cy="17" r="3.2"/><path d="M5 17l4-7h5l3 7M9 10l-1-3h-2M14 10l2-3h2"/></g>
+        </g>
+      </svg>
+      <ul class="docs">
+        <li class="doc" style="--c:var(--ambar)"><i></i><b>SOAT</b> vence en 12 días</li>
+        <li class="doc" style="--c:var(--verde)"><i></i><b>Tecnomecánica</b> al día · marzo</li>
+        <li class="doc" style="--c:var(--verde)"><i></i><b>Gasto del año</b> <span class="num">$ 1,8 M</span></li>
+      </ul>
+    </div>
+    <a class="mini-cta" href="__NIDO_APP_URL__">Pruébalo en el navegador →</a>
+  </div>
+</section>
+
+<!-- 7 · Un registro, un lugar -->
+<section class="chapter" id="principios" data-st="5">
+  <div class="wrap">
+    <span class="plate" style="--c:var(--trunk)">Transbordo</span>
+    <h2>Un registro, un solo lugar.</h2>
+    <p class="lead">Registras el cambio de aceite una vez y queda en el historial de la moto y en los gastos del hogar. Nada se copia, nada se descuadra.</p>
+    <div class="once">
+      <div class="card src">
+        <span class="plate" style="--c:var(--verde)">Nuevo registro</span>
+        <p class="amt num">$ 85.000</p>
+        <span class="sub">Cambio de aceite · 19.750 km</span>
+      </div>
+      <svg class="wire" viewBox="0 0 300 200" aria-hidden="true">
+        <path class="wp" d="M0 100 L110 100 Q150 100 170 70 L190 40 L300 40" fill="none" stroke="var(--verde)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+        <path class="wp" d="M0 100 L110 100 Q150 100 170 130 L190 160 L300 160" fill="none" stroke="var(--ambar)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+        <rect x="96" y="89" width="28" height="22" rx="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/>
+      </svg>
+      <div class="dests">
+        <div class="card dest"><svg viewBox="0 0 24 24" fill="none" stroke="var(--verde)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17l4-7h5l3 7M9 10l-1-3H6M14 10l2-3h2"/></svg><div><b>Garaje · Moto</b><span>Historial y próximo aceite a 22.750 km</span></div></div>
+        <div class="card dest"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ambar)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg><div><b>Dinero · Vehículos</b><span>Un gasto, firmado por quien lo pagó</span></div></div>
+      </div>
+    </div>
+    <div class="principles">
+      <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><h3>Cada acción tiene autor</h3><p>Quién lo hizo y cuándo siempre está a la vista, con su color.</p></div>
+      <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Lo tuyo es tuyo</h3><p>Lo personal se protege en la base de datos, no solo en la pantalla.</p></div>
+      <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><h3>Registrar toma segundos</h3><p>Lo rápido, rápido. Revisar a fondo, cuando quieras.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Dónde -->
+<section class="chapter" id="donde" data-st="5" style="padding-top:40px">
+  <div class="wrap">
+    <span class="plate" style="--c:var(--ink)">Dónde usarlo</span>
+    <h2>En el bolsillo y en el escritorio.</h2>
+    <div class="devices">
+      <div class="card device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><h3>Celular Android</h3><p>Recordatorios, alarmas para lo urgente y registro con una mano.</p></div>
+      <div class="card device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><h3>Navegador</h3><p>Sin instalar nada. Entras con tu cuenta y ves lo mismo, en tiempo real.</p></div>
+      <div class="card device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Computador</h3><p>Barra lateral, columnas y atajos: <kbd>1</kbd>–<kbd>5</kbd> para cambiar de sección, <kbd>N</kbd> para crear.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · Preguntas -->
+<section class="chapter" id="preguntas" data-st="5" style="padding-top:40px">
+  <div class="wrap">
+    <span class="plate" style="--c:var(--ink)">Preguntas</span>
+    <h2>Antes de subirte.</h2>
+    <div class="faq">
+      <details><summary>¿Cuánto cuesta?</summary><p>Nada. Nido es gratis.</p></details>
+      <details><summary>Tengo iPhone, ¿puedo usarlo?</summary><p>Sí, desde el navegador del celular o del computador. La app para instalar por ahora es solo para Android.</p></details>
+      <details><summary>¿Mi pareja ve todo lo mío?</summary><p>No. Cada registro es «del hogar» o «solo mío». Lo personal lo protege la base de datos: nadie más del hogar puede leerlo, ni siquiera tu pareja.</p></details>
+      <details><summary>¿Podemos ser más de dos?</summary><p>Sí. Al hogar se suma quien tenga el código de invitación, y cada integrante elige su color de línea.</p></details>
+      <details><summary>¿Funciona sin internet?</summary><p>Muestra lo último que cargó y se pone al día cuando vuelve la señal. Para registrar algo nuevo necesitas conexión.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · Empieza -->
+<section class="final" id="empieza" data-st="6">
+  <div class="wrap">
+    <span class="plate" style="--c:var(--magenta)">Última estación</span>
+    <h2>Súbete. Tu casa es la próxima parada.</h2>
+    <p class="lead">Crea el hogar en un minuto e invita a tu pareja con un código.</p>
+    <svg class="route" viewBox="0 0 760 120" role="img" aria-label="Tres pasos: crea tu cuenta, crea el hogar e invita con un código. Y llegas a tu casa.">
+      <path d="M40 40 L720 40" stroke="var(--magenta)" stroke-opacity=".22" stroke-width="10" stroke-linecap="round"/>
+      <path id="routeFill" d="M40 40 L720 40" stroke="var(--magenta)" stroke-width="10" stroke-linecap="round" pathLength="1"/>
+      <g class="rst" stroke-width="5">
+        <circle cx="40" cy="40" r="13" fill="var(--magenta)" stroke="var(--magenta)"/>
+        <circle cx="260" cy="40" r="13" fill="var(--magenta)" stroke="var(--magenta)"/>
+        <circle cx="480" cy="40" r="13" fill="var(--magenta)" stroke="var(--magenta)"/>
+        <rect x="694" y="18" width="52" height="44" rx="22" fill="var(--bg)" stroke="var(--ink)" stroke-width="5"/>
+      </g>
+      <text x="40" y="92" text-anchor="middle">Crea tu cuenta</text>
+      <text x="260" y="92" text-anchor="middle">Crea el hogar</text>
+      <text x="480" y="92" text-anchor="middle">Invita con un código</text>
+      <text class="t" x="720" y="92" text-anchor="middle">Tu casa</text>
+    </svg>
+    <div class="ctas">
+      <a class="btn btn-primary btn-lg" href="__NIDO_APP_URL__">Usar Nido
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost btn-lg" href="__NIDO_APK_URL__">Descargar para Android</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Nido · hecho en Colombia, para la casa</span>
+    <nav aria-label="Pie de página"><a href="/privacidad.html">Privacidad</a><a href="mailto:__NIDO_CONTACT__">Contacto</a></nav>
+  </div>
+</footer>
+</body>
+</html>

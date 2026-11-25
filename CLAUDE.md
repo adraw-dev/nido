@@ -7,6 +7,7 @@ App Android (Expo SDK 58 + Supabase) para organizar el hogar en pareja: tareas, 
 - Esquema y RLS: `supabase/migrations/`
 - Contrato de diseño "Línea de metro": `.impeccable/surfaces/app-app-tabs-index-tsx.md`
 - Reglas de Expo: `AGENTS.md`
+- Landing pública (sitio aparte, Vite + GSAP): `landing/` · plan y uso en `docs/LANDING.md`
 
 Reglas de trabajo:
 - Responder en español.
