@@ -3,13 +3,13 @@
     "name": "Nido",
     "slug": "nido",
     "scheme": "nido",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "app.nido.hogar",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#F6F7F7",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -19,7 +19,14 @@
       "predictiveBackGestureEnabled": true
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Nido",
+      "shortName": "Nido",
+      "description": "La casa de los dos, en una sola línea.",
+      "lang": "es",
+      "themeColor": "#3B5BDB",
+      "backgroundColor": "#F6F7F7"
     },
     "plugins": [
       "expo-router",

@@ -13,13 +13,15 @@ export type RecordFormProps = {
   vehicles: Vehicle[];
   initial?: VehicleRecord;
   defaultVehicleId?: string;
+  /** Tipo preseleccionado (p. ej. al registrar desde un mantenimiento programado). */
+  defaultType?: RecordType;
   submitting: boolean;
   error?: string | null;
   onSubmit: (input: RecordInput, vehicle: Vehicle) => void;
   footerExtra?: React.ReactNode;
 };
 
-export function RecordForm({ vehicles, initial, defaultVehicleId, submitting, error, onSubmit, footerExtra }: RecordFormProps) {
+export function RecordForm({ vehicles, initial, defaultVehicleId, defaultType, submitting, error, onSubmit, footerExtra }: RecordFormProps) {
   const { colors } = useTheme();
   const userId = useUserId();
   const revealFocused = useRevealFocused();
@@ -27,7 +29,7 @@ export function RecordForm({ vehicles, initial, defaultVehicleId, submitting, er
 
   const [vehicleId, setVehicleId] = useState(initial?.vehicle_id ?? defaultVehicleId ?? vehicles[0]?.id);
   const vehicle = vehicles.find((v) => v.id === vehicleId);
-  const [type, setType] = useState<RecordType>(initial?.type ?? 'combustible');
+  const [type, setType] = useState<RecordType>(initial?.type ?? defaultType ?? 'combustible');
   const [title, setTitle] = useState(initial?.title ?? '');
   const [titleTouched, setTitleTouched] = useState(!!initial);
   const hiddenValue = !!initial?.transaction_id && !initial.transaction;

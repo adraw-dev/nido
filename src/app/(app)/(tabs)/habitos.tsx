@@ -8,7 +8,7 @@ import { useHabitViews, type HabitView } from '@/features/habits/hooks';
 import { useLogView } from '@/features/habits/useLogView';
 import { useCurrentHousehold, useLineLookup } from '@/features/household/hooks';
 import { useUserId } from '@/features/session/SessionProvider';
-import { Button, EmptyState, Fab, SkeletonRows, Text, space, useTheme } from '@/ui';
+import { Button, EmptyState, Fab, SkeletonRows, Text, space, useTheme, column } from '@/ui';
 
 type Section = { key: string; title: string; data: HabitView[] };
 
@@ -107,16 +107,19 @@ export default function HabitsScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: {
+    ...column,
     paddingHorizontal: space.xl - 4,
     paddingTop: space.md,
     paddingBottom: space.sm,
     gap: space.xs,
   },
   padded: {
+    ...column,
     padding: space.xl - 4,
     gap: space.md,
   },
   list: {
+    ...column,
     paddingHorizontal: space.xl - 4,
     paddingBottom: 96,
   },

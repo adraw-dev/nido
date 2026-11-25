@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { Alert } from 'react-native';
+import { Alert } from '@/lib/alert';
 
 import { useLineLookup } from '@/features/household/hooks';
 import { useUserId } from '@/features/session/SessionProvider';

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Alert, Linking, StyleSheet, Switch, View } from 'react-native';
+import { Linking, StyleSheet, Switch, View } from 'react-native';
+import { Alert } from '@/lib/alert';
 
 import { useSavePrefs, usePrefs, DEFAULT_PREFS, type NotificationPrefs } from '@/features/notifications/prefs';
 import {
@@ -153,6 +154,15 @@ export default function RemindersScreen() {
             {p.alarmBills && !(p.tasks && p.alarmHigh) ? <AlarmSetup enabled={granted} /> : null}
           </>
         ) : null}
+      </View>
+
+      <View style={styles.section}>
+        <Row
+          title="Vehículos"
+          caption={`SOAT, tecnomecánica, aceite y demás mantenimientos programados en el garaje. Llega a la hora de los pagos (${formatTime(`${p.billHour}:00`) ?? `${p.billHour}:00`}): al entrar en el margen de aviso, la víspera y el día que vence.`}
+          value={p.vehicles}
+          onChange={(vehicles) => update({ vehicles })}
+        />
       </View>
 
       <View style={[styles.note, { backgroundColor: colors.surfaceMuted }]}>

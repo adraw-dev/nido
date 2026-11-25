@@ -28,3 +28,6 @@ npm-debug.*
 
 # Android Studio
 .idea/
+
+# Compilación web (npm run build:web)
+/dist-web

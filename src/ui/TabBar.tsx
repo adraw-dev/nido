@@ -2,30 +2,57 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { NidoMark } from './metro/NidoMark';
 import { Text } from './primitives/Text';
 import { useTheme } from './theme';
-import { radius, space } from './tokens';
+import { radius, space, WIDE_MIN } from './tokens';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 export type TabIcons = Record<string, { active: IconName; inactive: IconName }>;
 
-/** Barra de navegación inferior de Material 3 con indicador en píldora. */
+/** Pantalla ancha (PC, tableta): la navegación va en un riel lateral. */
+export function useIsWide(): boolean {
+  return useWindowDimensions().width >= WIDE_MIN;
+}
+
+/**
+ * Navegación de Material 3 con indicador en píldora: barra inferior en el
+ * celular y riel lateral desde 600 dp (la posición la decide el layout de pestañas).
+ */
 export function TabBar({ state, descriptors, emitter, navigateToTab, icons }: BottomTabBarProps & { icons: TabIcons }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const wide = useIsWide();
 
   return (
     <View
       accessibilityRole="tablist"
-      style={[
-        styles.bar,
-        { backgroundColor: colors.surface, borderTopColor: colors.rule, paddingBottom: insets.bottom + space.sm },
-      ]}
+      style={
+        wide
+          ? [
+              styles.rail,
+              {
+                backgroundColor: colors.surface,
+                borderRightColor: colors.rule,
+                paddingTop: insets.top + space.lg,
+                paddingBottom: insets.bottom + space.lg,
+              },
+            ]
+          : [
+              styles.bar,
+              { backgroundColor: colors.surface, borderTopColor: colors.rule, paddingBottom: insets.bottom + space.sm },
+            ]
+      }
     >
+      {wide ? (
+        <View style={styles.railMark}>
+          <NidoMark size={40} />
+        </View>
+      ) : null}
       {state.routes.map((route, index) => {
         const focused = state.index === index;
         const { options } = descriptors[route.key];
@@ -48,9 +75,17 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, icons }: Bo
             accessibilityLabel={label}
             onPress={onPress}
             onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
-            style={styles.item}
+            style={({ hovered }) => [
+              wide ? styles.railItem : styles.item,
+              hovered && !focused ? { opacity: 0.8 } : null,
+            ]}
           >
-            <View style={[styles.indicator, focused && { backgroundColor: colors.indicator }]}>
+            <View
+              style={[
+                wide ? styles.railIndicator : styles.indicator,
+                focused && { backgroundColor: colors.indicator },
+              ]}
+            >
               {icon ? (
                 <MaterialCommunityIcons
                   name={focused ? icon.active : icon.inactive}
@@ -88,6 +123,28 @@ const styles = StyleSheet.create({
   },
   indicator: {
     width: 64,
+    height: 32,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rail: {
+    width: 88,
+    alignItems: 'center',
+    gap: space.md,
+    borderRightWidth: StyleSheet.hairlineWidth,
+  },
+  railMark: {
+    marginBottom: space.lg,
+  },
+  railItem: {
+    width: 88,
+    alignItems: 'center',
+    gap: space.xs,
+    paddingVertical: space.xs,
+  },
+  railIndicator: {
+    width: 56,
     height: 32,
     borderRadius: radius.pill,
     alignItems: 'center',

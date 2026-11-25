@@ -19,7 +19,7 @@
 | Animación | Reanimated + Gesture Handler + expo-haptics |
 | Recurrencias | Formato estándar RRULE (`FREQ=WEEKLY;BYDAY=MO,TH`) con la librería `rrule` |
 | Fechas y dinero | date-fns con zona `America/Bogota`. Montos `numeric(14,2)` en COP, formateados con `Intl` |
-| Desktop futuro | Expo web empaquetado con Tauri. El layout se adapta por ancho: barra inferior en el celular, riel lateral desde 600dp |
+| Web / desktop | Expo web (hecho en la v1.4.0; empaquetar con Tauri queda opcional). El layout se adapta por ancho: barra inferior en el celular, riel lateral desde 600dp |
 | Plataforma de diseño | Android con Material 3 como estructura (barra de navegación, FAB, bottom sheets, snackbars). La identidad de Nido se expresa con tema propio: color, tipografía, forma y movimiento |
 
 ---
@@ -293,7 +293,7 @@ notification_prefs (user_id, kind, enabled, lead_minutes, quiet_from, quiet_to)
 -- "Tu pareja completó…": Database Webhook en task_completions → Edge Function → Expo Push.
 -- Vencimientos: pg_cron diario → Edge Function.
 
--- Fase 8 · Mantenimientos
+-- Fase 8 · Mantenimientos (hecha en 20261124000000_mantenimientos.sql: la próxima fecha/km se calcula en la app, sin trigger)
 maintenance_plans (id, vehicle_id, type, every_km, every_months,
                    next_due_km, next_due_on, notify_before_km, notify_before_days, last_record_id)
 -- Al crear un vehicle_record de ese tipo, un trigger recalcula next_due_km / next_due_on.

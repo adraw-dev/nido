@@ -9,7 +9,7 @@ import { TaskRow } from '@/features/tasks/components/TaskRow';
 import { matchesFilter, type Bucket, type TaskFilter, type TaskView } from '@/features/tasks/derive';
 import { useTaskViews } from '@/features/tasks/hooks';
 import { useToggleView } from '@/features/tasks/useToggleView';
-import { Button, EmptyState, Fab, SegmentedControl, SkeletonRows, Text, space, useTheme } from '@/ui';
+import { Button, EmptyState, Fab, SegmentedControl, SkeletonRows, Text, space, useTheme, column } from '@/ui';
 
 const SECTIONS: { bucket: Bucket; title: string }[] = [
   { bucket: 'atrasadas', title: 'Atrasadas' },
@@ -113,16 +113,19 @@ export default function TasksScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: {
+    ...column,
     paddingHorizontal: space.xl - 4,
     paddingTop: space.md,
     paddingBottom: space.sm,
     gap: space.md,
   },
   padded: {
+    ...column,
     padding: space.xl - 4,
     gap: space.md,
   },
   list: {
+    ...column,
     paddingHorizontal: space.xl - 4,
     paddingBottom: 96,
   },

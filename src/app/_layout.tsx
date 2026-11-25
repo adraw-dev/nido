@@ -11,7 +11,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useMyMembership } from '@/features/household/hooks';
@@ -26,8 +26,8 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 if (!isRunningInExpoGo()) {
   SplashScreen.setOptions({ duration: 200, fade: true });
 }
-// Avisos visibles también con la app abierta.
-configureForeground();
+// Avisos visibles también con la app abierta (en la web no hay recordatorios).
+if (Platform.OS !== 'web') configureForeground();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({

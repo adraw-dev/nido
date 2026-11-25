@@ -4,10 +4,11 @@ import { useCurrentHousehold } from '@/features/household/hooks';
 import { vehicleErrorMessage } from '@/features/vehicles/api';
 import { RecordForm } from '@/features/vehicles/components/RecordForm';
 import { useSaveRecord, useVehicles } from '@/features/vehicles/hooks';
+import { RECORD_META, type RecordType } from '@/features/vehicles/types';
 import { Screen, Text } from '@/ui';
 
 export default function NewRecordScreen() {
-  const { vehicle } = useLocalSearchParams<{ vehicle?: string }>();
+  const { vehicle, type } = useLocalSearchParams<{ vehicle?: string; type?: string }>();
   const { household } = useCurrentHousehold();
   const vehicles = useVehicles(household.id);
   const save = useSaveRecord(household.id);
@@ -24,6 +25,7 @@ export default function NewRecordScreen() {
     <RecordForm
       vehicles={vehicles.data}
       defaultVehicleId={vehicle}
+      defaultType={type && type in RECORD_META ? (type as RecordType) : undefined}
       submitting={save.isPending}
       error={save.isError ? vehicleErrorMessage(save.error) : null}
       onSubmit={(input, v) => save.mutate({ input, nickname: v.nickname }, { onSuccess: () => router.back() })}

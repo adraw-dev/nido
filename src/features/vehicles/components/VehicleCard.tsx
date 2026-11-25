@@ -23,12 +23,15 @@ export function VehicleCard({
   color,
   spentThisYear,
   kmToOil,
+  nextUp,
   onPress,
 }: {
   vehicle: Vehicle;
   color: string;
   spentThisYear: number;
   kmToOil: number | null;
+  /** Mantenimiento programado más cercano (reemplaza el estimado de aceite). */
+  nextUp?: { text: string; overdue: boolean } | null;
   onPress: () => void;
 }) {
   const { colors } = useTheme();
@@ -78,7 +81,11 @@ export function VehicleCard({
             </Text>
           </View>
         </View>
-        {kmToOil !== null ? (
+        {nextUp ? (
+          <Text variant="caption" tone={nextUp.overdue ? 'danger' : 'muted'}>
+            {nextUp.text}
+          </Text>
+        ) : kmToOil !== null ? (
           <Text variant="caption" tone={kmToOil <= 0 ? 'danger' : 'muted'}>
             {kmToOil <= 0 ? `Aceite vencido hace ${formatKm(-kmToOil)} (estimado)` : `Aceite en ${formatKm(kmToOil)} (estimado)`}
           </Text>

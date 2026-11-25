@@ -9,6 +9,8 @@ import { useHabits } from '@/features/habits/hooks';
 import { useLineLookup } from '@/features/household/hooks';
 import { useUserId } from '@/features/session/SessionProvider';
 import { useCompletions, useTasks } from '@/features/tasks/hooks';
+import { usePlans, useRecords, useVehicles } from '@/features/vehicles/hooks';
+import { vehiclePlans } from '@/features/vehicles/maintenance';
 import { addDaysKey, todayKey } from '@/lib/dates';
 import { useToday } from '@/lib/useToday';
 
@@ -30,6 +32,9 @@ export function useReminderSync(householdId: string) {
   const today = useToday();
   const fixed = useFixedExpenses(householdId);
   const debts = useDebts(householdId, today);
+  const vehicles = useVehicles(householdId);
+  const records = useRecords(householdId);
+  const plans = usePlans(householdId);
   const { nameOf, lines } = useLineLookup(householdId);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const foreground = useForegroundTick();
@@ -56,11 +61,16 @@ export function useReminderSync(householdId: string) {
           to: addDaysKey(now, BILL_HORIZON_DAYS),
           today: now,
         });
+        // Mantenimientos: si la migración falta o algo no cargó, se omiten.
+        const maintenance = (vehicles.data ?? []).flatMap((v) =>
+          vehiclePlans(v, plans.data ?? [], records.data ?? [], now).map((st) => ({ ...st, vehicle: v })),
+        );
         const plan = buildPlan({
           tasks: tasks.data!,
           completions: completions.data!,
           habits: habits.data!,
           bills,
+          maintenance,
           userId,
           prefs: prefs.data!,
           now: new Date(),
@@ -79,7 +89,7 @@ export function useReminderSync(householdId: string) {
     };
     // nameOf cambia de identidad en cada render; linesKey refleja sus datos.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, tasks.data, completions.data, habits.data, fixed.list, fixed.payments, debts.states, prefs.data, userId, linesKey, foreground]);
+  }, [ready, tasks.data, completions.data, habits.data, fixed.list, fixed.payments, debts.states, prefs.data, userId, linesKey, foreground, vehicles.data, records.data, plans.data]);
 }
 
 /** Cambia de valor cada vez que la app vuelve a primer plano (el día pudo cambiar). */

@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, typ
 import {
   Keyboard,
   KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   TextInput,
@@ -14,7 +15,7 @@ import {
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { useTheme } from '../theme';
-import { space } from '../tokens';
+import { column, space } from '../tokens';
 
 /** Margen entre el campo enfocado y el borde superior del teclado. */
 const KEYBOARD_GAP = 24;
@@ -54,6 +55,8 @@ export function Screen({ children, scroll = false, edges = ['top', 'bottom'], co
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const revealFocused = useCallback(() => {
+    // En el navegador no hay teclado en pantalla que tape el campo (y la API no existe).
+    if (Platform.OS === 'web') return;
     if (timer.current) clearTimeout(timer.current);
     // Espera a que el KeyboardAvoidingView reacomode el espacio.
     timer.current = setTimeout(() => {
@@ -123,11 +126,13 @@ export function Screen({ children, scroll = false, edges = ['top', 'bottom'], co
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: {
+    ...column,
     paddingHorizontal: space.xl - 4,
     paddingVertical: space.lg,
     gap: space.lg,
   },
   footer: {
+    ...column,
     paddingHorizontal: space.xl - 4,
     paddingTop: space.sm,
     paddingBottom: space.lg,

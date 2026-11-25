@@ -4,11 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useCurrentHousehold, useLineLookup } from '@/features/household/hooks';
 import { VehicleCard } from '@/features/vehicles/components/VehicleCard';
-import { useRecords, useVehicles } from '@/features/vehicles/hooks';
-import { kmLine, totalSpent } from '@/features/vehicles/stats';
+import { usePlans, useRecords, useVehicles } from '@/features/vehicles/hooks';
+import { dueText, oilIntervalKm, vehiclePlans } from '@/features/vehicles/maintenance';
+import { formatKm, kmLine, totalSpent } from '@/features/vehicles/stats';
 import { RECORD_META } from '@/features/vehicles/types';
 import { useToday } from '@/lib/useToday';
-import { Button, EmptyState, Fab, Skeleton, Text, space, useTheme } from '@/ui';
+import { Button, EmptyState, Fab, Skeleton, Text, space, useTheme, column } from '@/ui';
 
 export default function GarageScreen() {
   const { colors } = useTheme();
@@ -17,6 +18,7 @@ export default function GarageScreen() {
   const { colorOf } = useLineLookup(household.id);
   const vehicles = useVehicles(household.id);
   const records = useRecords(household.id);
+  const plans = usePlans(household.id);
   const yearStart = `${today.slice(0, 4)}-01-01`;
   const list = vehicles.data ?? [];
 
@@ -60,7 +62,9 @@ export default function GarageScreen() {
         ) : (
           list.map((v) => {
             const mine = (records.data ?? []).filter((r) => r.vehicle_id === v.id);
-            const line = kmLine(v, mine, (t) => RECORD_META[t].label);
+            const vPlans = plans.data ?? [];
+            const line = kmLine(v, mine, (t) => RECORD_META[t].label, oilIntervalKm(v, vPlans));
+            const top = vehiclePlans(v, vPlans, mine, today).find((st) => st.status !== 'sin-dato');
             return (
               <VehicleCard
                 key={v.id}
@@ -68,6 +72,7 @@ export default function GarageScreen() {
                 color={v.visibility === 'shared' ? colors.trunk : colorOf(v.owner_id)}
                 spentThisYear={totalSpent(mine, yearStart)}
                 kmToOil={line.kmToOil}
+                nextUp={top ? { text: `${top.label} · ${dueText(top, formatKm)}`, overdue: top.status === 'vencido' } : null}
                 onPress={() => router.push({ pathname: '/garaje/[id]', params: { id: v.id } })}
               />
             );
@@ -87,6 +92,7 @@ export default function GarageScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: {
+    ...column,
     paddingHorizontal: space.xl - 4,
     paddingTop: space.md,
     paddingBottom: 96,

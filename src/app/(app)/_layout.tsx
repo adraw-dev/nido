@@ -61,6 +61,9 @@ export default function AppLayout() {
       <Stack.Screen name="garaje/[id]/editar" options={{ title: 'Editar vehículo', presentation: 'modal' }} />
       <Stack.Screen name="garaje/registro/nuevo" options={{ title: 'Registrar', presentation: 'modal' }} />
       <Stack.Screen name="garaje/registro/[id]" options={{ title: 'Registro', presentation: 'modal' }} />
+      <Stack.Screen name="garaje/plan/nuevo" options={{ title: 'Programar mantenimiento', presentation: 'modal' }} />
+      <Stack.Screen name="garaje/plan/[id]" options={{ title: 'Mantenimiento', presentation: 'modal' }} />
+      <Stack.Screen name="dinero/anual" options={{ title: 'Resumen del año' }} />
     </Stack>
   );
 }

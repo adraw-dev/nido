@@ -2,7 +2,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { startOfISOWeek, startOfMonth } from 'date-fns';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert } from '@/lib/alert';
 
 import { habitErrorMessage } from '@/features/habits/api';
 import { HabitRing } from '@/features/habits/components/HabitRing';

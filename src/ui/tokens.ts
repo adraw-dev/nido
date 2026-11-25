@@ -187,3 +187,10 @@ export const motion = {
 } as const;
 
 export const touchTarget = 48;
+
+/** Desde este ancho la navegación pasa a riel lateral (PC, tableta). */
+export const WIDE_MIN = 600;
+/** Ancho máximo del contenido: en pantallas grandes queda una columna centrada. */
+export const CONTENT_MAX = 720;
+/** Columna centrada. En el celular no cambia nada (es más angosto que CONTENT_MAX). */
+export const column = { width: '100%', maxWidth: CONTENT_MAX, alignSelf: 'center' } as const;

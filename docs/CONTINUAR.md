@@ -1,6 +1,6 @@
 # Cómo continuar Nido en otro PC
 
-## Dónde quedamos (9 nov 2026)
+## Dónde quedamos (24 nov 2026)
 
 | Hecho | Archivo |
 |---|---|
@@ -16,8 +16,11 @@
 **Migraciones aplicadas en Supabase** (se aplican a mano en *SQL Editor*; el proyecto no tiene la CLI vinculada):
 - `20261109000000_mvp.sql`
 - `20261110000000_ensure_profile.sql`: crea perfiles faltantes y hace que `create_household`/`join_household` garanticen el perfil.
-- **Pendiente de aplicar:** `20261113000000_deudas_fijos.sql` (deudas y gastos fijos). Sin ella, la pestaña Dinero → Pagos muestra error al cargar.
-- **Pendiente de aplicar:** `20261118000000_importar_capturas.sql` (columnas `source` e `import_key` de `transactions`). Sin ella, guardar lo importado de una captura falla con un aviso.
+- `20261113000000_deudas_fijos.sql`: deudas y gastos fijos.
+- `20261118000000_importar_capturas.sql`: columnas `source` e `import_key` de `transactions`.
+- **Pendiente de aplicar:** `20261124000000_mantenimientos.sql` (fase 8, tabla `maintenance_plans`). Sin ella, el garaje funciona igual y la sección Mantenimientos dice "Falta aplicar la migración".
+
+**Edge Functions desplegadas:** `leer-captura` (con `ANTHROPIC_API_KEY` en Secrets).
 
 **Configuración de Supabase:** *Confirm email* desactivado mientras desarrollan.
 
@@ -66,7 +69,7 @@ Lo que contiene la fase 0:
 - Realtime sobre `vehicle_records` y cambios de `transactions`. No requirió migración.
 - Criterio de listo: el cambio de aceite aparece en la moto y en Dinero una sola vez.
 
-**Deudas por pagar y gastos fijos (13 nov 2026), con migración pendiente de aplicar:**
+**Deudas por pagar y gastos fijos (13 nov 2026):**
 - Migración `supabase/migrations/20261113000000_deudas_fijos.sql`: tablas `fixed_expenses`, `fixed_expense_payments`, `debts` y `debt_payments`; RLS con el patrón de dominio (`visibility` Hogar/Personal, como `transactions` y metas); categoría del sistema "Deudas" (gasto); RPCs `pay_fixed_expense` y `pay_debt`; las cuatro tablas en Realtime. Probada con 42 casos en PGlite (RLS, pago único por período, cascada, cuotas, saldo, permisos de `anon`).
 - Pagar = RPC (security invoker): crea el gasto en `transactions` y el pago ligado, en una sola operación. `unique (fijo, period_on)` y `unique (deuda, period_on)` impiden pagar dos veces el mismo período. No hay DELETE directo de pagos: **deshacer = borrar el movimiento** en Dinero (`on delete cascade`).
 - Gastos fijos: `pay_days` con 1 día (mensual) o 2 (quincenal, p. ej. 15 y 30). 29–31 en un mes corto cae el último día (`is_pay_date` en SQL y `payDateIn` en `schedule.ts`, iguales). `starts_on` evita que períodos anteriores salgan vencidos.
@@ -84,17 +87,42 @@ Lo que contiene la fase 0:
 - Fechas con calendario nativo: `DateField` (`src/ui/primitives/DateField.tsx`) reemplaza los chips de días en movimientos, pagos, vehículos, tareas, deudas, gastos fijos e importación.
 - Color de línea: 11 colores (violeta, uva, cian, lima, café y grafito nuevos) y "Tu propio color" con barra de tonos (`HueSlider`). Se guarda como `hue-<0..359>` en `profiles.accent` y el brillo se ajusta a claro/oscuro (`hueColor` en `tokens.ts`). Avisa si el tono se parece al azul del tronco.
 
-**Importar movimientos desde capturas del banco (18 nov 2026), por probar:**
+**Importar movimientos desde capturas del banco (18 nov 2026), activa en Supabase:**
 - Dinero → Movimientos → "Importar captura del banco" (`dinero/importar`): eliges hasta 5 capturas (`expo-image-picker`, funciona en Expo Go), Nido las lee, muestras la lista para revisar y guardas en bloque. "Agregar captura" suma más sin perder lo corregido.
 - Lectura: Edge Function `supabase/functions/leer-captura` con **Claude Haiku 5.5** (US$0,10 / 0,50 por millón de tokens; ~US$0,0004 por captura). La IA solo transcribe lo que ve (fecha, descripción, valor con su signo, color); la imagen no se guarda.
 - Todo lo demás lo decide la app, sin IA, en `src/features/finance/import/parse.ts`: **`-$` = gasto, solo `$` = ingreso**; si el color (rojo/verde) contradice el signo, la fila sale "Revisar". Montos `14.480,00` → 14.480; fechas `15 NOV 2026`, `15/11/2026`, `Hoy`, `Ayer`, sin año (año actual o el anterior si quedaría en el futuro).
 - Duplicados: cada movimiento leído tiene una huella (`fecha|tipo|valor|descripción`, con `#2` si se repite en la misma captura). Única por hogar y persona en la base (`ON CONFLICT DO NOTHING`), así que reimportar no duplica; en la revisión sale "Ya registrado". Si hay uno manual con el mismo día, tipo y valor, sale "¿Repetido?" y desmarcado. Dos capturas que se solapan no repiten movimientos.
 - Categoría sugerida: la que usaste antes para esa misma descripción (últimos 6 meses) o palabras clave (D1, ARA, Éxito → Mercado; NOMI/NÓMINA → Salario; Terpel/EDS → Vehículos; Uber/DiDi → Transporte…). Por defecto lo importado queda "Solo mío".
-- **Para activarla** (una vez): (1) aplicar la migración; (2) crear la clave en console.anthropic.com, poner un límite de gasto mensual y guardarla en Supabase → Edge Functions → Secrets como `ANTHROPIC_API_KEY`; (3) Supabase → Edge Functions → Deploy a new function → nombre `leer-captura`, pegar `supabase/functions/leer-captura/index.ts`, con "Verify JWT" activado.
+- **Activación** (ya hecha; para otro proyecto de Supabase): (1) aplicar la migración; (2) crear la clave en console.anthropic.com, poner un límite de gasto mensual y guardarla en Supabase → Edge Functions → Secrets como `ANTHROPIC_API_KEY`; (3) Supabase → Edge Functions → Deploy a new function → nombre `leer-captura`, pegar `supabase/functions/leer-captura/index.ts`, con "Verify JWT" activado.
 - Corregido de paso: `parseCOP("14.480,00")` daba 1.448.000 (ahora descarta los centavos con coma), y el formulario de movimiento tiene "Otra fecha…" (calendario nativo en Android) para fechas de más de 31 días.
 - `supabase/functions` queda fuera de `tsc` y de ESLint (es código Deno).
 - Pendiente: sugerir "marcar como pago" cuando la descripción coincida con una deuda o gasto fijo; "Compartir con Nido" desde la galería (requiere recompilar).
 - La APK necesita `npx expo prebuild -p android` y recompilar por el módulo nativo de `expo-image-picker`.
+
+**Versión 1.4.0 (versionCode 5, 24 nov 2026): web, mantenimientos y resumen anual.** Falta generar la APK (`npx expo prebuild -p android` no hace falta: no hay dependencias nativas nuevas; basta compilar).
+
+**Nido en el navegador (fase 9, 24 nov 2026):**
+- La misma app con `react-native-web`: login, Hoy, Tareas, Hábitos, Dinero y Garaje con datos en tiempo real. Probada con `expo export -p web` servida en local y sesión real (Hoy, Garaje, perfil del vehículo, resumen anual).
+- Diseño por ancho (`WIDE_MIN = 600` en `tokens.ts`): en el celular, barra inferior; desde 600 px, riel lateral de Material 3 con el símbolo de Nido (`TabBar` + `tabBarPosition: 'left'`). El contenido queda en una columna centrada de máximo 720 px (`column` en `tokens.ts`, aplicado en `Screen` y en las pestañas).
+- `Alert.alert` no hace nada en la web: se usa `@/lib/alert` (mismo API; en el navegador `window.confirm`/`window.alert`). **Usarlo siempre en vez del de `react-native`.**
+- Recordatorios y alarmas son solo del celular: `useReminders.web.ts` no hace nada, el botón Recordatorios se oculta en Hogar y `configureForeground` no corre en web. `Screen` no usa la API de teclado en web.
+- Archivos `.web.ts`: Metro los elige en el navegador; TypeScript revisa el `.ts` normal.
+- Probar en el PC: `npm run web` (abre el navegador con el servidor de Expo).
+- Publicar: `npm run build:web` genera `dist-web/` (SPA, `web.output: "single"`; no usa `dist/` porque `expo export` vacía la carpeta y ahí están las APK). Para subirla a EAS Hosting (gratis, con el `projectId` que ya existe): `npm run deploy:web` (pide `npx eas-cli@latest login` la primera vez) → da la URL `https://nido--….expo.app`. Las variables `EXPO_PUBLIC_…` se leen del `.env` al compilar. Otra opción: subir `dist-web/` a Netlify o Vercel con redirección de todo a `/index.html`.
+- *Confirm email* sigue desactivado; si se activa, agregar la URL de la web en Supabase → Authentication → URL Configuration.
+
+**Fase 8 · Mantenimientos (24 nov 2026), con migración pendiente de aplicar:**
+- Migración `supabase/migrations/20261124000000_mantenimientos.sql`: tabla `maintenance_plans` (vehículo, tipo de registro, `every_km` y/o `every_months`, margen de aviso en km y días, punto de partida opcional `last_done_on`/`last_done_km`); `unique (vehicle_id, type)`; RLS heredada del vehículo (como `vehicle_records`); en Realtime. **No probada en Postgres** (sí revisada contra el patrón de `vehicle_records`).
+- Decisión: la próxima fecha y el próximo km **no se guardan** (el plan de ARQUITECTURA proponía un trigger): se calculan en `src/features/vehicles/maintenance.ts` con el último registro de ese tipo; si no hay, con el punto de partida. Estados: ok · pronto (dentro del margen) · vencido · sin dato. Con km y meses vence lo que llegue primero.
+- Plantillas: aceite (3.000 km moto / 5.000 carro), SOAT y tecnomecánica (12 meses), preventivo (6.000/10.000 km o 12 meses), llantas, frenos, batería (24 meses).
+- Pantallas: perfil del vehículo → sección **Mantenimientos** (estado con punto de estación, "Faltan 250 km", "Vence en 12 días", botón Registrar que abre el registro con el tipo elegido), `garaje/plan/nuevo` y `garaje/plan/[id]` (editar y quitar). La tarjeta del garaje muestra el mantenimiento más cercano. El aceite estimado usa el intervalo del plan si existe.
+- Hoy → "Se viene": mantenimientos en su margen de aviso o vencidos (reemplaza el estimado de aceite si hay plan de aceite).
+- Avisos en el celular (Recordatorios → Vehículos, a la hora de los pagos): por fecha, al entrar al margen, la víspera y el día; por km, cada 3 días en fechas fijas mientras esté cerca o pasado (el celular no sabe cuándo se llega a un km).
+- Lógica probada con un script aparte (estados, fechas de fin de mes, orden, avisos estables al reagendar).
+
+**Fase 9 · Resumen del año y exportar (24 nov 2026):**
+- Dinero → Reportes → "Resumen del año y exportar" (`dinero/anual`): Hogar/Personal, año navegable; ingresos, gastos, ahorro y libre con % frente al año anterior; tasa de ahorro, gasto promedio y mes de más gasto; columnas mes a mes con el detalle del mes tocado; categorías del año (y su cambio frente al anterior si hay datos); gasto por vehículo.
+- Exportar CSV (`src/features/finance/annual.ts` → `transactionsCSV`): separador `;` y BOM UTF-8 para que Excel en español lo abra bien. En la web se descarga (`exportFile.web.ts`); en el celular abre Compartir con el texto (sin dependencias nativas nuevas).
 
 **Teclado (10 nov 2026):** con el modo de borde a borde de Android (SDK 58) la ventana no se encoge con el teclado. `Screen` usa `KeyboardAvoidingView` con `padding` en ambas plataformas (descontando la barra superior) y desplaza el campo enfocado a la vista; `TextField` lo pide al enfocarse. Campos de texto propios: llamar `useRevealFocused()` en `onFocus`.
 
@@ -144,7 +172,7 @@ Lo que contiene la fase 0:
 3. Variables de entorno en EAS (el `.env` no se sube): `npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value <url> --visibility plaintext` y lo mismo para `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
 4. `npx eas-cli@latest build -p android --profile preview` → enlace para descargar e instalar la APK en ambos celulares.
 
-**Siguiente:** con la APK y el `projectId`, los push de la pareja (tokens + webhook de `task_completions` → Edge Function → Expo Push).
+**Siguiente:** (1) aplicar `20261124000000_mantenimientos.sql` en Supabase; (2) publicar la web con `npm run deploy:web`; (3) compilar la APK 1.4.0. Queda fuera del plan actual: QR (fase 6) y push de la pareja (tokens + webhook de `task_completions` → Edge Function → Expo Push).
 
 > Si Metro dice `Unable to resolve` con un archivo que sí existe (pasa en Windows al crear varios archivos seguidos), reinicia con `npx expo start -c`.
 

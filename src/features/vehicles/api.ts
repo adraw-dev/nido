@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 
+import type { MaintenancePlan, PlanInput } from './maintenance';
 import type { RecordInput, Vehicle, VehicleInput, VehicleRecord } from './types';
 
 const PAGE = 1000;
@@ -155,9 +156,52 @@ export async function setOdometer(vehicleId: string, km: number) {
   if (error) throw error;
 }
 
+// ---------------------------------------------------------------------
+// Mantenimientos programados (fase 8)
+// ---------------------------------------------------------------------
+
+export async function fetchPlans(householdId: string): Promise<MaintenancePlan[]> {
+  const { data, error } = await supabase
+    .from('maintenance_plans')
+    .select('*')
+    .eq('household_id', householdId)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as MaintenancePlan[];
+}
+
+function planRow(input: PlanInput) {
+  return {
+    vehicle_id: input.vehicleId,
+    type: input.type,
+    every_km: input.everyKm,
+    every_months: input.everyMonths,
+    notify_before_km: input.notifyBeforeKm,
+    notify_before_days: input.notifyBeforeDays,
+    last_done_on: input.lastDoneOn,
+    last_done_km: input.lastDoneKm,
+  };
+}
+
+export async function savePlan(id: string | undefined, input: PlanInput): Promise<void> {
+  const { error } = id
+    ? await supabase.from('maintenance_plans').update(planRow(input)).eq('id', id)
+    : await supabase.from('maintenance_plans').insert(planRow(input));
+  if (error) throw error;
+}
+
+export async function deletePlan(id: string) {
+  const { error } = await supabase.from('maintenance_plans').delete().eq('id', id);
+  if (error) throw error;
+}
+
 export function vehicleErrorMessage(error: unknown): string {
   const message =
     error && typeof error === 'object' && 'message' in error ? String((error as { message: unknown }).message) : '';
+  if (message.includes('maintenance_plans_vehicle_id_type_key'))
+    return 'Ese vehículo ya tiene un mantenimiento de ese tipo. Edítalo en vez de crear otro.';
+  if (message.includes('maintenance_plans') && (message.includes('does not exist') || message.includes('schema cache')))
+    return 'Falta aplicar la migración de mantenimientos en Supabase.';
   if (message.includes('vehicles_household_id_plate_key') || message.includes('duplicate key'))
     return 'Ya hay un vehículo con esa placa en el hogar.';
   if (message.includes('year')) return 'Revisa el año: entre 1950 y 2100.';

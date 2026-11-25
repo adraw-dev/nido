@@ -5,7 +5,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { householdErrorMessage } from '@/features/household/api';
 import {
@@ -239,7 +239,10 @@ export default function HouseholdScreen() {
         />
       </View>
 
-      <Button label="Recordatorios" variant="outline" onPress={() => router.push('/recordatorios')} />
+      {/* Los recordatorios y alarmas viven en el celular. */}
+      {Platform.OS !== 'web' ? (
+        <Button label="Recordatorios" variant="outline" onPress={() => router.push('/recordatorios')} />
+      ) : null}
 
       <Button
         label="Cerrar sesión"

@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { Alert } from 'react-native';
+import { Alert } from '@/lib/alert';
 
 import type { DateKey } from '@/lib/dates';
 

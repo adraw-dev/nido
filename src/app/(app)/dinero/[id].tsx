@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert } from 'react-native';
+import { Alert } from '@/lib/alert';
 
 import { financeErrorMessage } from '@/features/finance/api';
 import { TransactionForm } from '@/features/finance/components/TransactionForm';

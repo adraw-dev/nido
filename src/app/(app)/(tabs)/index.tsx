@@ -18,6 +18,7 @@ import { formatTime, fromKey, relativeDay } from '@/lib/dates';
 import {
   Avatar,
   Button,
+  column,
   MetroDiagram,
   Text,
   radius,
@@ -178,6 +179,7 @@ export default function TodayScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   topBar: {
+    ...column,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
@@ -195,6 +197,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   content: {
+    ...column,
     paddingHorizontal: space.xl - 4,
     paddingBottom: 96,
     gap: space.xl,

@@ -17,6 +17,8 @@ export type NotificationPrefs = {
   billDayBefore: boolean;
   /** El día de pago suena como alarma a pantalla completa. */
   alarmBills: boolean;
+  /** Mantenimientos de vehículos (SOAT, tecnomecánica, aceite…). Usa la hora de los pagos. */
+  vehicles: boolean;
 };
 
 export const DEFAULT_PREFS: NotificationPrefs = {
@@ -28,6 +30,7 @@ export const DEFAULT_PREFS: NotificationPrefs = {
   billHour: 9,
   billDayBefore: true,
   alarmBills: true,
+  vehicles: true,
 };
 
 const KEY = 'nido.recordatorios.v1';

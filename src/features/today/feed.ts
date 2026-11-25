@@ -91,7 +91,7 @@ export type UpcomingItem = {
   detail: string;
   /** Más alto = más urgente; ordena la lista. */
   urgency: number;
-  icon: 'calendar' | 'oil' | 'target' | 'bill';
+  icon: 'calendar' | 'oil' | 'target' | 'bill' | 'wrench';
   url: string;
   danger?: boolean;
 };
@@ -105,12 +105,14 @@ export function buildUpcoming(params: {
   goals: GoalProgress[];
   /** Gastos fijos y cuotas próximos o vencidos (ver `dueSoon`). */
   bills?: DueItem[];
+  /** Mantenimientos programados que tocan pronto o ya vencieron (ver `dueMaintenance`). */
+  maintenance?: { id: string; vehicle: Vehicle; label: string; text: string; overdue: boolean }[];
   today: DateKey;
   relativeDay: (d: DateKey) => string;
   formatKm: (km: number) => string;
   limit?: number;
 }): UpcomingItem[] {
-  const { views, oil, goals, bills = [], today, relativeDay, formatKm, limit = 5 } = params;
+  const { views, oil, goals, bills = [], maintenance = [], today, relativeDay, formatKm, limit = 5 } = params;
   const items: UpcomingItem[] = [];
 
   for (const v of views) {
@@ -137,6 +139,18 @@ export function buildUpcoming(params: {
       icon: 'oil',
       url: `/garaje/${vehicle.id}`,
       danger: kmToOil <= 0,
+    });
+  }
+
+  for (const m of maintenance) {
+    items.push({
+      id: `m-${m.id}`,
+      title: `${m.label} de ${m.vehicle.nickname}`,
+      detail: m.text.charAt(0).toLowerCase() + m.text.slice(1),
+      urgency: m.overdue ? 118 : 92,
+      icon: 'wrench',
+      url: `/garaje/${m.vehicle.id}`,
+      danger: m.overdue,
     });
   }
 

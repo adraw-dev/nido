@@ -7,6 +7,8 @@ import { formatCOP } from '@/lib/money';
 import { isOccurrence, parseRule, type Weekday } from '@/lib/recurrence';
 
 import type { DueItem } from '@/features/finance/bills';
+import type { PlanState } from '@/features/vehicles/maintenance';
+import type { Vehicle } from '@/features/vehicles/types';
 
 import { lineOf } from '@/features/tasks/derive';
 import type { Completion, Task } from '@/features/tasks/types';
@@ -26,6 +28,7 @@ export const BILL_NAG_DAYS = 3;
 export type PlannedReminder =
   | { id: string; kind: 'task'; title: string; body: string; url: string; at: Date; /** Prioridad alta con alarmas activas. */ alarm: boolean }
   | { id: string; kind: 'bill'; title: string; body: string; url: string; at: Date; /** Día de pago con alarmas de pagos activas. */ alarm: boolean }
+  | { id: string; kind: 'vehicle'; title: string; body: string; url: string; at: Date; alarm: false }
   | { id: string; kind: 'habit'; title: string; body: string; url: string; hour: number; minute: number; weekday: number | null };
 
 /** ISO (1 = lunes … 7 = domingo) → expo-notifications (1 = domingo … 7 = sábado). */
@@ -62,13 +65,15 @@ export function buildPlan(params: {
   habits: Habit[];
   /** Pagos sin hacer de los próximos días (y vencidos), de `dueSoon`. */
   bills?: DueItem[];
+  /** Planes de mantenimiento con su estado (de `vehiclePlans`), de todos los vehículos. */
+  maintenance?: (PlanState & { vehicle: Vehicle })[];
   userId: string;
   prefs: NotificationPrefs;
   now: Date;
   today: DateKey;
   nameOf: (id: string | 'trunk') => string;
 }): PlannedReminder[] {
-  const { tasks, completions, habits, bills = [], userId, prefs, now, today, nameOf } = params;
+  const { tasks, completions, habits, bills = [], maintenance = [], userId, prefs, now, today, nameOf } = params;
   const plan: PlannedReminder[] = [];
 
   if (prefs.tasks) {
@@ -117,11 +122,12 @@ export function buildPlan(params: {
   }
 
   if (prefs.bills) plan.push(...billReminders(bills, prefs, now, today));
+  if (prefs.vehicles) plan.push(...maintenanceReminders(maintenance, prefs, now, today));
 
   // Los repetitivos (hábitos) primero; luego tareas y pagos, los más cercanos primero.
   const repeating = plan.filter((p) => p.kind === 'habit');
   const oneShot = plan
-    .filter((p): p is Extract<PlannedReminder, { kind: 'task' | 'bill' }> => p.kind !== 'habit')
+    .filter((p): p is Extract<PlannedReminder, { kind: 'task' | 'bill' | 'vehicle' }> => p.kind !== 'habit')
     .sort((a, b) => a.at.getTime() - b.at.getTime());
   return [...repeating, ...oneShot].slice(0, MAX_SCHEDULED);
 }
@@ -182,12 +188,98 @@ export function billReminders(bills: DueItem[], prefs: NotificationPrefs, now: D
   return out;
 }
 
+/** Cada cuántos días se insiste con un mantenimiento por kilometraje. */
+export const KM_NAG_EVERY_DAYS = 3;
+
+/**
+ * Mantenimientos (fase 8), a la hora de los pagos:
+ * - Por fecha (SOAT, tecnomecánica…): al entrar en el margen de aviso, la
+ *   víspera y el día que vence.
+ * - Por kilometraje: el celular no sabe cuándo se llega a un km, así que si
+ *   ya está cerca o pasado se recuerda cada KM_NAG_EVERY_DAYS días (fechas
+ *   fijas, para que reagendar al abrir la app no cree avisos nuevos cada día).
+ */
+export function maintenanceReminders(
+  items: (PlanState & { vehicle: Vehicle })[],
+  prefs: NotificationPrefs,
+  now: Date,
+  today: DateKey,
+): PlannedReminder[] {
+  const out: PlannedReminder[] = [];
+  const at = (day: DateKey) => {
+    const d = fromKey(day);
+    d.setHours(prefs.billHour, 0, 0, 0);
+    return d;
+  };
+  const push = (r: Extract<PlannedReminder, { kind: 'vehicle' }>) => {
+    if (r.at.getTime() > now.getTime()) out.push(r);
+  };
+
+  for (const s of items) {
+    const name = `${s.label} de ${s.vehicle.nickname}`;
+    const url = `/garaje/${s.vehicle.id}`;
+    const base = `nido-v-${s.plan.id}`;
+
+    if (s.nextOn) {
+      const warnOn = addDaysKey(s.nextOn, -s.plan.notify_before_days);
+      if (s.plan.notify_before_days > 1) {
+        push({
+          id: `${base}-${s.nextOn}-warn`,
+          kind: 'vehicle',
+          title: `${name} vence en ${s.plan.notify_before_days} días`,
+          body: `Vence ${relativeDay(s.nextOn, warnOn)}. Toca para verlo.`,
+          url,
+          at: at(warnOn),
+          alarm: false,
+        });
+      }
+      push({
+        id: `${base}-${s.nextOn}-pre`,
+        kind: 'vehicle',
+        title: `Mañana vence: ${name}`,
+        body: 'Toca para verlo o registrarlo.',
+        url,
+        at: at(addDaysKey(s.nextOn, -1)),
+        alarm: false,
+      });
+      push({
+        id: `${base}-${s.nextOn}-day`,
+        kind: 'vehicle',
+        title: `Hoy vence: ${name}`,
+        body: 'Cuando lo hagas, regístralo en el garaje.',
+        url,
+        at: at(s.nextOn),
+        alarm: false,
+      });
+    }
+
+    const kmDue = s.kmLeft !== null && s.kmLeft <= s.plan.notify_before_km;
+    if (kmDue && s.nextKm !== null) {
+      // Próxima fecha "fija" (múltiplo de KM_NAG_EVERY_DAYS desde 2000-01-01) a partir de hoy.
+      let day = today;
+      while (diffDays(day, '2000-01-01') % KM_NAG_EVERY_DAYS !== 0 || at(day).getTime() <= now.getTime()) {
+        day = addDaysKey(day, 1);
+      }
+      push({
+        id: `${base}-km-${s.nextKm}-${day}`,
+        kind: 'vehicle',
+        title: s.kmLeft! <= 0 ? `${name}: ya toca` : `${name}: se acerca`,
+        body: s.kmLeft! <= 0 ? 'Ya pasó el kilometraje. Cuando lo hagas, regístralo.' : `Faltan unos ${Math.max(0, Math.round(s.kmLeft!))} km.`,
+        url,
+        at: at(day),
+        alarm: false,
+      });
+    }
+  }
+  return out;
+}
+
 /**
  * Separa lo que suena como alarma (solo si el módulo nativo existe) de lo que
  * llega como notificación normal.
  */
 export function splitAlarms(plan: PlannedReminder[], alarmsAvailable: boolean) {
-  const alarms: Extract<PlannedReminder, { kind: 'task' | 'bill' }>[] = [];
+  const alarms: Extract<PlannedReminder, { kind: 'task' | 'bill' | 'vehicle' }>[] = [];
   const notifications: PlannedReminder[] = [];
   for (const r of plan) {
     if (alarmsAvailable && r.kind !== 'habit' && r.alarm) alarms.push(r);

@@ -7,7 +7,8 @@ import { dueSoon } from '@/features/finance/bills';
 import { useCategories, useDebts, useFixedExpenses, useGoals, useTransactions } from '@/features/finance/hooks';
 import { useLineLookup } from '@/features/household/hooks';
 import { useCompletions, useTaskViews, useTasks } from '@/features/tasks/hooks';
-import { useRecords, useVehicles } from '@/features/vehicles/hooks';
+import { usePlans, useRecords, useVehicles } from '@/features/vehicles/hooks';
+import { dueMaintenance, dueText, oilIntervalKm } from '@/features/vehicles/maintenance';
 import { formatKm, kmLine } from '@/features/vehicles/stats';
 import { RECORD_META } from '@/features/vehicles/types';
 import { addDaysKey, formatMoment, relativeDay } from '@/lib/dates';
@@ -89,7 +90,7 @@ export function HouseActivityCard({ householdId }: { householdId: string }) {
   );
 }
 
-const UPCOMING_ICON = { calendar: 'calendar-clock', oil: 'oil', target: 'target', bill: 'cash-clock' } as const;
+const UPCOMING_ICON = { calendar: 'calendar-clock', oil: 'oil', target: 'target', bill: 'cash-clock', wrench: 'wrench-clock' } as const;
 
 /** "Se viene": tareas de los próximos días, pagos fijos y cuotas, aceite cercano y metas con fecha. */
 export function UpcomingCard({ householdId }: { householdId: string }) {
@@ -98,6 +99,7 @@ export function UpcomingCard({ householdId }: { householdId: string }) {
   const tasks = useTaskViews(householdId);
   const vehicles = useVehicles(householdId);
   const records = useRecords(householdId);
+  const plans = usePlans(householdId);
   const goals = useGoals(householdId);
   const fixed = useFixedExpenses(householdId);
   const debts = useDebts(householdId, today);
@@ -110,24 +112,38 @@ export function UpcomingCard({ householdId }: { householdId: string }) {
       today,
       days: UPCOMING_DAYS,
     });
-    const oil = (vehicles.data ?? []).map((v) => ({
-      vehicle: v,
-      kmToOil: kmLine(
-        v,
-        (records.data ?? []).filter((r) => r.vehicle_id === v.id),
-        (t) => RECORD_META[t].label,
-      ).kmToOil,
+    const planList = plans.data ?? [];
+    const recordList = records.data ?? [];
+    // Con un plan de aceite, el aviso sale de los mantenimientos (no del estimado).
+    const oil = (vehicles.data ?? [])
+      .filter((v) => !planList.some((p) => p.vehicle_id === v.id && p.type === 'aceite'))
+      .map((v) => ({
+        vehicle: v,
+        kmToOil: kmLine(
+          v,
+          recordList.filter((r) => r.vehicle_id === v.id),
+          (t) => RECORD_META[t].label,
+          oilIntervalKm(v, planList),
+        ).kmToOil,
+      }));
+    const maintenance = dueMaintenance(vehicles.data ?? [], planList, recordList, today).map((m) => ({
+      id: m.plan.id,
+      vehicle: m.vehicle,
+      label: m.label,
+      text: dueText(m, formatKm),
+      overdue: m.status === 'vencido',
     }));
     return buildUpcoming({
       views: tasks.views,
       oil,
       goals: goals.progress,
       bills,
+      maintenance,
       today,
       relativeDay: (d) => relativeDay(d, today),
       formatKm,
     });
-  }, [tasks.views, vehicles.data, records.data, goals.progress, fixed.list, fixed.payments, debts.states, today]);
+  }, [tasks.views, vehicles.data, records.data, plans.data, goals.progress, fixed.list, fixed.payments, debts.states, today]);
 
   if (items.length === 0) return null;
 

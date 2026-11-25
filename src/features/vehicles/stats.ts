@@ -25,15 +25,20 @@ export type KmStation = { km: number; label: string; kind: 'done' | 'current' | 
 /**
  * Línea de kilometraje: los últimos registros con km (estaciones hechas), el
  * kilometraje actual y, como siguiente estación, el próximo cambio de aceite
- * estimado (último aceite + intervalo del tipo de vehículo).
+ * estimado (último aceite + intervalo de su plan o, sin plan, del tipo de vehículo).
  */
-export function kmLine(vehicle: Vehicle, records: VehicleRecord[], typeLabel: (t: RecordType) => string) {
+export function kmLine(
+  vehicle: Vehicle,
+  records: VehicleRecord[],
+  typeLabel: (t: RecordType) => string,
+  oilEveryKm: number = OIL_INTERVAL_KM[vehicle.kind],
+) {
   const withKm = records
     .filter((r) => r.odometer_km !== null && r.odometer_km <= vehicle.odometer_km)
     .sort((a, b) => a.odometer_km! - b.odometer_km!);
   const recent = withKm.slice(-3);
   const lastOil = [...withKm].reverse().find((r) => r.type === 'aceite');
-  const nextOilKm = lastOil ? lastOil.odometer_km! + OIL_INTERVAL_KM[vehicle.kind] : null;
+  const nextOilKm = lastOil ? lastOil.odometer_km! + oilEveryKm : null;
 
   const stations: KmStation[] = recent.map((r) => ({ km: r.odometer_km!, label: typeLabel(r.type), kind: 'done' }));
   stations.push({ km: vehicle.odometer_km, label: 'Hoy', kind: 'current' });

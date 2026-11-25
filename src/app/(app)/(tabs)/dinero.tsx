@@ -19,7 +19,7 @@ import { useCurrentHousehold, useLineLookup } from '@/features/household/hooks';
 import { fromKey, relativeDay, toKey, type DateKey } from '@/lib/dates';
 import { formatCOP } from '@/lib/money';
 import { useToday } from '@/lib/useToday';
-import { Button, EmptyState, Fab, SegmentedControl, SkeletonRows, Text, radius, space, touchTarget, useTheme } from '@/ui';
+import { Button, EmptyState, Fab, SegmentedControl, SkeletonRows, Text, radius, space, touchTarget, useTheme, column } from '@/ui';
 
 type MoneyTab = 'movimientos' | 'pagos' | 'metas' | 'reportes';
 
@@ -275,6 +275,11 @@ export default function MoneyScreen() {
                 </View>
               ))}
             </View>
+            <Button
+              label="Resumen del año y exportar"
+              variant="outline"
+              onPress={() => router.push({ pathname: '/dinero/anual', params: { scope, year: String(year) } })}
+            />
           </View>
         ) : null}
       </ScrollView>
@@ -290,6 +295,7 @@ export default function MoneyScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: {
+    ...column,
     paddingHorizontal: space.xl - 4,
     paddingTop: space.md,
     paddingBottom: 96,

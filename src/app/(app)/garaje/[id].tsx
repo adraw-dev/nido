@@ -1,7 +1,8 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert } from '@/lib/alert';
 
 import { useCurrentHousehold, useLineLookup } from '@/features/household/hooks';
 import { useUserId } from '@/features/session/SessionProvider';
@@ -11,12 +12,14 @@ import { Plate } from '@/features/vehicles/components/VehicleCard';
 import {
   useArchiveVehicle,
   useDeleteVehicle,
+  usePlans,
   useRecords,
   useSetOdometer,
   useVehicles,
 } from '@/features/vehicles/hooks';
+import { dueText, intervalText, oilIntervalKm, vehiclePlans, type PlanState } from '@/features/vehicles/maintenance';
 import { formatKm, kmLine, spentByType, totalSpent } from '@/features/vehicles/stats';
-import { KIND_ICON, OIL_INTERVAL_KM, RECORD_META, type RecordType } from '@/features/vehicles/types';
+import { KIND_ICON, RECORD_META, type RecordType } from '@/features/vehicles/types';
 import { relativeDay } from '@/lib/dates';
 import { formatCOP, groupThousands, parseCOP } from '@/lib/money';
 import { useToday } from '@/lib/useToday';
@@ -31,6 +34,7 @@ export default function VehicleScreen() {
   const { colorOf, nameOf } = useLineLookup(household.id);
   const vehicles = useVehicles(household.id);
   const records = useRecords(household.id);
+  const plans = usePlans(household.id);
   const setKm = useSetOdometer(household.id);
   const archive = useArchiveVehicle(household.id);
   const remove = useDeleteVehicle(household.id);
@@ -52,9 +56,13 @@ export default function VehicleScreen() {
 
   const color = vehicle.visibility === 'shared' ? colors.trunk : colorOf(vehicle.owner_id);
   const yearStart = `${today.slice(0, 4)}-01-01`;
-  const line = kmLine(vehicle, history, (t) => RECORD_META[t].label);
-  const lastOil = line.nextOilKm !== null ? line.nextOilKm - OIL_INTERVAL_KM[vehicle.kind] : null;
-  const progressToOil = lastOil !== null ? (vehicle.odometer_km - lastOil) / OIL_INTERVAL_KM[vehicle.kind] : null;
+  const oilEvery = oilIntervalKm(vehicle, plans.data ?? []);
+  const hasOilPlan = (plans.data ?? []).some((p) => p.vehicle_id === vehicle.id && p.type === 'aceite' && p.every_km);
+  const line = kmLine(vehicle, history, (t) => RECORD_META[t].label, oilEvery);
+  const lastOil = line.nextOilKm !== null ? line.nextOilKm - oilEvery : null;
+  const progressToOil = lastOil !== null ? (vehicle.odometer_km - lastOil) / oilEvery : null;
+  const oilBasis = hasOilPlan ? `cada ${formatKm(oilEvery)}` : `estimado cada ${formatKm(oilEvery)}`;
+  const planStates = vehiclePlans(vehicle, plans.data ?? [], history, today);
   const types = spentByType(history, yearStart).filter((t) => t.total > 0);
   const maxType = Math.max(...types.map((t) => t.total), 1);
   const presentTypes = [...new Set(history.map((r) => r.type))];
@@ -181,9 +189,41 @@ export default function VehicleScreen() {
           {line.kmToOil === null
             ? 'Registra un cambio de aceite con su kilometraje para estimar el siguiente.'
             : line.kmToOil <= 0
-              ? `El aceite se pasó por ${formatKm(-line.kmToOil)} (estimado cada ${formatKm(OIL_INTERVAL_KM[vehicle.kind])}).`
-              : `Próximo aceite en ${formatKm(line.kmToOil)} (estimado cada ${formatKm(OIL_INTERVAL_KM[vehicle.kind])}).`}
+              ? `El aceite se pasó por ${formatKm(-line.kmToOil)} (${oilBasis}).`
+              : `Próximo aceite en ${formatKm(line.kmToOil)} (${oilBasis}).`}
         </Text>
+      </View>
+
+      <View style={styles.section}>
+        <View style={styles.cardHead}>
+          <Text variant="title" style={styles.flex}>
+            Mantenimientos
+          </Text>
+          {!plans.isError ? (
+            <Button
+              label="Programar"
+              variant="text"
+              onPress={() => router.push({ pathname: '/garaje/plan/nuevo', params: { vehicle: vehicle.id } })}
+            />
+          ) : null}
+        </View>
+        {plans.isError ? (
+          <Text variant="caption" tone="muted">
+            {vehicleErrorMessage(plans.error)}
+          </Text>
+        ) : planStates.length === 0 ? (
+          <Text tone="muted">{plans.isPending ? 'Cargando…' : 'Programa el aceite, el SOAT o la tecnomecánica y Nido te avisa antes de que toque.'}</Text>
+        ) : (
+          planStates.map((s) => (
+            <PlanRow
+              key={s.plan.id}
+              state={s}
+              color={color}
+              onEdit={() => router.push({ pathname: '/garaje/plan/[id]', params: { id: s.plan.id } })}
+              onDone={() => router.push({ pathname: '/garaje/registro/nuevo', params: { vehicle: vehicle.id, type: s.plan.type } })}
+            />
+          ))
+        )}
       </View>
 
       <View style={styles.stats}>
@@ -279,6 +319,54 @@ export default function VehicleScreen() {
   );
 }
 
+function PlanRow({
+  state: s,
+  color,
+  onEdit,
+  onDone,
+}: {
+  state: PlanState;
+  color: string;
+  onEdit: () => void;
+  onDone: () => void;
+}) {
+  const { colors } = useTheme();
+  const urgent = s.status === 'vencido' || s.status === 'pronto';
+  const due = dueText(s, formatKm);
+  const dot =
+    s.status === 'vencido'
+      ? { backgroundColor: colors.danger, borderColor: colors.danger }
+      : s.status === 'pronto'
+        ? { backgroundColor: colors.bg, borderColor: color }
+        : s.status === 'ok'
+          ? { backgroundColor: color, borderColor: color }
+          : { backgroundColor: colors.bg, borderColor: colors.inkSubtle };
+  return (
+    <View style={styles.planRow}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${s.label}, ${intervalText(s.plan, formatKm)}, ${due}. Editar`}
+        onPress={onEdit}
+        style={({ pressed }) => [styles.planMain, { opacity: pressed ? 0.7 : 1 }]}
+      >
+        <View style={[styles.recordIcon, { backgroundColor: colors.surfaceMuted }]}>
+          <MaterialCommunityIcons name={RECORD_META[s.plan.type].icon} size={20} color={colors.inkMuted} />
+          <View style={[styles.planDot, dot]} />
+        </View>
+        <View style={styles.flex}>
+          <Text variant="bodyStrong" numberOfLines={1}>
+            {s.label}
+          </Text>
+          <Text variant="caption" tone={s.status === 'vencido' ? 'danger' : urgent ? 'default' : 'muted'} numberOfLines={2}>
+            {[due, intervalText(s.plan, formatKm)].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
+      </Pressable>
+      {urgent ? <Button label="Registrar" variant="tonal" onPress={onDone} /> : null}
+    </View>
+  );
+}
+
 function Stat({ label, value }: { label: string; value: string }) {
   const { colors } = useTheme();
   return (
@@ -321,5 +409,8 @@ const styles = StyleSheet.create({
   recordIcon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   sign: { position: 'absolute', right: -3, bottom: -3, width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
   recordValue: { fontSize: 14 },
+  planRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56 },
+  planMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  planDot: { position: 'absolute', right: -3, bottom: -3, width: 14, height: 14, borderRadius: 7, borderWidth: 3 },
   footer: { gap: space.sm, marginTop: space.lg },
 });
