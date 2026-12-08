@@ -12,8 +12,8 @@ import { CategoryBars, MonthBars } from '@/features/finance/components/Charts';
 import { GoalCard } from '@/features/finance/components/GoalCard';
 import { PaymentsView } from '@/features/finance/components/PaymentsView';
 import { TxRow } from '@/features/finance/components/TxRow';
-import { financeKeys, useCategories, useGoals, useTransactions } from '@/features/finance/hooks';
-import { balanceOf, byCategory, byMonth, groupByDay, inRange } from '@/features/finance/summary';
+import { financeKeys, useBalanceHistory, useCategories, useGoals, useTransactions } from '@/features/finance/hooks';
+import { balanceOf, byCategory, byMonth, carryOver, groupByDay, inRange } from '@/features/finance/summary';
 import { scopeOf, type Scope } from '@/features/finance/types';
 import { useCurrentHousehold, useLineLookup } from '@/features/household/hooks';
 import { fromKey, relativeDay, toKey, type DateKey } from '@/lib/dates';
@@ -64,6 +64,12 @@ export default function MoneyScreen() {
   const monthTx = useMemo(() => scoped.filter((t) => inRange(t, month, monthEnd(month))), [scoped, month]);
   const prevScoped = useMemo(() => (prevTx.data ?? []).filter((t) => scopeOf(t) === scope), [prevTx.data, scope]);
   const balance = balanceOf(monthTx);
+  const history = useBalanceHistory(household.id);
+  // Lo que sobró de los meses anteriores (del mismo ámbito: Hogar o Personal).
+  const carry = useMemo(
+    () => (history.data ? carryOver(history.data.filter((t) => scopeOf(t) === scope), month) : null),
+    [history.data, scope, month],
+  );
   const days = useMemo(() => groupByDay(monthTx), [monthTx]);
   const goalList = goals.progress.filter((g) => scopeOf(g.goal) === scope);
   const goalNames = new Map(goals.progress.map((g) => [g.goal.id, g.goal.name] as const));
@@ -146,7 +152,7 @@ export default function MoneyScreen() {
           </View>
         ) : null}
 
-        {view === 'movimientos' || view === 'reportes' || (desktop && view === 'pagos') ? <BalanceCard balance={balance} /> : null}
+        {view === 'movimientos' || view === 'reportes' || (desktop && view === 'pagos') ? <BalanceCard balance={balance} carry={carry} /> : null}
 
         {desktop && view === 'movimientos' ? (
           <>
@@ -367,7 +373,7 @@ export default function MoneyScreen() {
           </View>
         ) : null}
 
-        {view === 'movimientos' || view === 'reportes' || (desktop && view === 'pagos') ? <BalanceCard balance={balance} /> : null}
+        {view === 'movimientos' || view === 'reportes' || (desktop && view === 'pagos') ? <BalanceCard balance={balance} carry={carry} /> : null}
 
         {desktop && view === 'movimientos' ? (
           <>

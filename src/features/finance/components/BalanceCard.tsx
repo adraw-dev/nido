@@ -5,10 +5,15 @@ import { Text, radius, space, useCountUp, useTheme } from '@/ui';
 
 import type { Balance } from '../summary';
 
-/** Balance del período: entró, salió, se ahorró y lo que queda libre. */
-export function BalanceCard({ balance }: { balance: Balance }) {
+/**
+ * Balance del período: entró, salió, se ahorró y lo que queda libre.
+ * Con `carry` (lo que sobró de meses anteriores) la cifra grande es el dinero
+ * disponible: arrastre + libre del mes. Sin él (cargando) muestra solo lo del mes.
+ */
+export function BalanceCard({ balance, carry = null }: { balance: Balance; carry?: number | null }) {
   const { colors } = useTheme();
-  const net = useCountUp(balance.net);
+  const available = balance.net + (carry ?? 0);
+  const net = useCountUp(available);
   const items = [
     { label: 'Ingresos', value: formatCOP(balance.income) },
     { label: 'Gastos', value: formatCOP(balance.expense) },
@@ -17,15 +22,20 @@ export function BalanceCard({ balance }: { balance: Balance }) {
   return (
     <View
       accessible
-      accessibilityLabel={`Balance: ingresos ${items[0].value}, gastos ${items[1].value}, ahorro ${items[2].value}, libre ${formatCOP(balance.net)}`}
+      accessibilityLabel={`Balance: ${carry === null ? 'libre en el período' : `dinero disponible ${formatCOP(available)}, de meses anteriores ${formatCOP(carry)}, libre del mes ${formatCOP(balance.net)}`}, ingresos ${items[0].value}, gastos ${items[1].value}, ahorro ${items[2].value}`}
       style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.rule }]}
     >
       <Text variant="caption" tone="muted">
-        Libre en el período
+        {carry === null ? 'Libre en el período' : 'Dinero disponible'}
       </Text>
-      <Text variant="display" tone={balance.net < 0 ? 'danger' : 'default'} style={styles.net}>
+      <Text variant="display" tone={available < 0 ? 'danger' : 'default'} style={styles.net}>
         {formatCOP(net)}
       </Text>
+      {carry === null ? null : (
+        <Text variant="caption" tone="muted" numberOfLines={2}>
+          {`Vienes con ${formatCOP(carry)} · libre del mes ${formatCOP(balance.net)}`}
+        </Text>
+      )}
       <View style={[styles.row, { borderTopColor: colors.rule }]}>
         {items.map((i) => (
           <View key={i.label} style={styles.item}>

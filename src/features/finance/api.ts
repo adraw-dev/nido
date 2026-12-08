@@ -55,6 +55,21 @@ export function fetchTransactions(householdId: string, from: DateKey, to: DateKe
   );
 }
 
+/** Lo mínimo de cada movimiento para sumar el histórico completo (el arrastre entre meses). */
+export type HistoryRow = Pick<Transaction, 'visibility' | 'kind' | 'amount' | 'occurred_on'>;
+
+export function fetchBalanceHistory(householdId: string): Promise<HistoryRow[]> {
+  return paginate<HistoryRow>((a, b) =>
+    supabase
+      .from('transactions')
+      .select('visibility, kind, amount, occurred_on')
+      .eq('household_id', householdId)
+      .order('occurred_on', { ascending: true })
+      .order('id', { ascending: true })
+      .range(a, b),
+  );
+}
+
 /** Todos los aportes y retiros de metas (para su progreso, de cualquier fecha). */
 export function fetchGoalSavings(householdId: string): Promise<Transaction[]> {
   return paginate<Transaction>((a, b) =>

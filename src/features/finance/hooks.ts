@@ -16,6 +16,7 @@ import {
   deleteFixedExpense,
   deleteGoal,
   deleteTransaction,
+  fetchBalanceHistory,
   fetchCategories,
   fetchDebtPayments,
   fetchDebts,
@@ -41,6 +42,7 @@ export const financeKeys = {
   all: (hh: string) => ['finance', hh] as const,
   categories: (hh: string) => ['finance', hh, 'categories'] as const,
   range: (hh: string, from: DateKey, to: DateKey) => ['finance', hh, 'tx', from, to] as const,
+  history: (hh: string) => ['finance', hh, 'history'] as const,
   goalSavings: (hh: string) => ['finance', hh, 'goal-savings'] as const,
   goals: (hh: string) => ['finance', hh, 'goals'] as const,
   fixed: (hh: string) => ['finance', hh, 'fixed'] as const,
@@ -69,6 +71,14 @@ export function useTransactions(householdId: string, from: DateKey, to: DateKey)
     queryKey: financeKeys.range(householdId, from, to),
     queryFn: () => fetchTransactions(householdId, from, to),
     placeholderData: (prev) => prev,
+  });
+}
+
+/** Todo el histórico (solo lo necesario para sumar) para saber con cuánto empieza cada mes. */
+export function useBalanceHistory(householdId: string) {
+  return useQuery({
+    queryKey: financeKeys.history(householdId),
+    queryFn: () => fetchBalanceHistory(householdId),
   });
 }
 

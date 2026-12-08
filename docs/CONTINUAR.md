@@ -54,6 +54,7 @@ Lo que contiene la fase 0:
 - `src/features/finance/summary.ts`: balance (libre = ingresos − gastos − ahorro), agrupación por día, por categoría y por mes, y progreso de metas (suma de aportes; nada guardado).
 - Registro rápido `dinero/nuevo`: teclado numérico abierto, Gasto/Ingreso/Ahorro, categorías con ícono (sin elegir = "Otros"), fecha, Del hogar/Solo mío. Editar y borrar en `dinero/[id]` (borrar solo el autor).
 - Pestaña Dinero: selector Hogar/Personal (`visibility`), mes navegable, balance y vistas Movimientos (por día, firmados con el color de quien registró) · Metas · Reportes (barras por categoría y columnas de 12 meses, una serie en azul del tronco; tocar una columna elige el mes).
+- **Dinero disponible** (BalanceCard): cifra grande = lo que sobró de todos los meses anteriores (ingresos − gastos − ahorro, del mismo ámbito Hogar/Personal, desde el primer movimiento, sin saldo inicial) + el libre del mes. Se calcula con `useBalanceHistory` + `carryOver`; no hay migración. El ahorro a metas NO cuenta como disponible.
 - Metas: `dinero/metas/nueva`, detalle con aportar/retirar e historial, editar, archivar y borrar.
 - Hoy: la tarjeta El mes muestra lo gastado frente al mismo tramo del mes pasado y la meta principal.
 - Realtime sobre `transactions`. No requirió migración.

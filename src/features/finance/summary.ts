@@ -19,6 +19,20 @@ export function balanceOf(txs: Transaction[]): Balance {
   return { income, expense, saving, net: income - expense - saving };
 }
 
+/**
+ * Lo que sobró de todos los meses anteriores a `before` (ingresos − gastos − ahorro):
+ * es con lo que empieza el mes. Sin saldo inicial: cuenta desde el primer movimiento.
+ */
+export function carryOver(txs: Pick<Transaction, 'kind' | 'amount' | 'occurred_on'>[], before: DateKey): number {
+  let sum = 0;
+  for (const t of txs) {
+    if (t.occurred_on >= before) continue;
+    const a = Number(t.amount);
+    sum += t.kind === 'income' ? a : -a;
+  }
+  return sum;
+}
+
 export function inRange(t: Transaction, from: DateKey, to: DateKey): boolean {
   return t.occurred_on >= from && t.occurred_on <= to;
 }
